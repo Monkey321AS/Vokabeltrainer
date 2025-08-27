@@ -1,0 +1,30 @@
+services:
+  postgres:
+    container_name: postgres-sql-vocabtrainer
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: username
+      POSTGRES_PASSWORD: password
+      PGDATA: /var/lib/postgresql/data
+      POSTGRES_DB: vocabtrainer
+    volumes:
+      - postgres:/data/postgres
+    ports:
+      - "5432:5432"
+    networks:
+      - spring
+    restart: unless-stopped
+  mail-dev:
+    container_name: maildev-vocabtrainer
+    image: maildev/maildev:latest
+    ports:
+      - "1080:1080"
+      - "1025:1025"
+
+networks:
+  spring:
+    driver: bridge
+
+volumes:
+  postgres:
+    driver: local
