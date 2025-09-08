@@ -25,7 +25,7 @@ public class JwtService {
   @Value("${application.security.jwt.secret-key}")
   private String secretKey;
 
-  public JwtService(JwtService jwtService, AuthenticationProvider authenticationProvider) {
+  public JwtService(AuthenticationProvider authenticationProvider) {
   }
 
   public String generateToken(UserDetails userDetails) {
