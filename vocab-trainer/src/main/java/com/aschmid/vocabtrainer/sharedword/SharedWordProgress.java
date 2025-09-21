@@ -12,7 +12,12 @@ import lombok.*;
 @NoArgsConstructor
 @Entity
 @Table(name = "shared_word_progress",
-    uniqueConstraints = @UniqueConstraint(columnNames = { "shared_word_id", "user_id" }))
+    uniqueConstraints = @UniqueConstraint(columnNames = { "shared_word_id", "user_id" }),
+    indexes = {
+        @Index(name = "idx_shared_word_progress_user_next_review", columnList = "user_id, next_review_due"),
+        @Index(name = "idx_shared_word_progress_shared_word", columnList = "shared_word_id"),
+        @Index(name = "idx_shared_word_progress_user", columnList = "user_id")
+    })
 public class SharedWordProgress extends AbstractWordProgress {
 
   @ManyToOne(fetch = FetchType.LAZY)

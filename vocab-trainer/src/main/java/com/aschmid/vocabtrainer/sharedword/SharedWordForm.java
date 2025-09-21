@@ -10,7 +10,12 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "shared_word_form")
+@Table(name = "shared_word_form",
+    indexes = {
+        @Index(name = "idx_shared_word_form_type", columnList = "form_type"),
+        @Index(name = "idx_shared_word_form_shared_word", columnList = "shared_word_id"),
+        @Index(name = "idx_shared_word_form_word_type", columnList = "shared_word_id, form_type")
+    })
 public class SharedWordForm extends AbstractWordForm {
 
   @ManyToOne(fetch = FetchType.LAZY)

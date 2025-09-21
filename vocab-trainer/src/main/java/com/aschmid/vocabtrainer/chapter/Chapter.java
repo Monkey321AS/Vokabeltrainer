@@ -15,7 +15,12 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "chapter")
+@Table(name = "chapter",
+    indexes = {
+        @Index(name = "idx_chapter_deck", columnList = "deck_id"),
+        @Index(name = "idx_chapter_deck_order", columnList = "deck_id, order_index"),
+        @Index(name = "idx_chapter_order", columnList = "order_index")
+    })
 @EntityListeners(AuditingEntityListener.class)
 public class Chapter {
 

@@ -11,7 +11,12 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "user_word")
+@Table(name = "user_word",
+    indexes = {
+        @Index(name = "idx_user_word_user", columnList = "user_id"),
+        @Index(name = "idx_user_word_user_created", columnList = "user_id, created_date"),
+        @Index(name = "idx_user_word_base_form", columnList = "base_form")
+    })
 public class UserWord extends AbstractWord {
 
   @ManyToOne(fetch = FetchType.LAZY)

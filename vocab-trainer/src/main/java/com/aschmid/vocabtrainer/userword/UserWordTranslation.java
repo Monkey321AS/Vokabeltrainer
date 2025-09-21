@@ -10,7 +10,12 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "user_word_translation")
+@Table(name = "user_word_translation",
+    indexes = {
+        @Index(name = "idx_user_word_translation_language", columnList = "language"),
+        @Index(name = "idx_user_word_translation_word_lang", columnList = "user_word_id, language"),
+        @Index(name = "idx_user_word_translation_user_word", columnList = "user_word_id")
+    })
 public class UserWordTranslation extends AbstractWordTranslation {
 
   @ManyToOne(fetch = FetchType.LAZY)

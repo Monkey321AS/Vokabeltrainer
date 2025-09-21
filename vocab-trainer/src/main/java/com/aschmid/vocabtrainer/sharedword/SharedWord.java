@@ -11,7 +11,12 @@ import lombok.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
-@Table(name = "shared_word")
+@Table(name = "shared_word",
+    indexes = {
+        @Index(name = "idx_shared_word_deck", columnList = "deck_id"),
+        @Index(name = "idx_shared_word_deck_created", columnList = "deck_id, created_date"),
+        @Index(name = "idx_shared_word_base_form", columnList = "base_form")
+    })
 public class SharedWord extends AbstractWord {
 
   @ManyToOne(fetch = FetchType.LAZY)
