@@ -15,7 +15,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -32,6 +31,8 @@ public class User implements UserDetails, Principal {
   private Long id;
   private String firstName;
   private String lastName;
+  @Column(unique = true)
+  private String username;
   private LocalDate dateOfBirth;
   @Column(unique = true)
   private String email;
@@ -59,7 +60,7 @@ public class User implements UserDetails, Principal {
     return this.roles
         .stream()
         .map(r -> new SimpleGrantedAuthority(r.getName()))
-        .collect(Collectors.toList());
+        .toList();
   }
 
   @Override

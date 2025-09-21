@@ -1,0 +1,19 @@
+package com.aschmid.vocabtrainer.deck;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface DeckRepository extends JpaRepository<Deck, Long> {
+
+  List<Deck> findByCreatedByIdOrderByCreatedDateDesc(Long userId);
+
+  List<Deck> findByIsSharedTrueOrderByCreatedDateDesc();
+
+  @Query("SELECT d FROM Deck d JOIN DeckUserPermission dup ON d.id = dup.deck.id WHERE dup.user.id = :userId")
+  List<Deck> findDecksWithUserPermission(@Param("userId") Long userId);
+}
