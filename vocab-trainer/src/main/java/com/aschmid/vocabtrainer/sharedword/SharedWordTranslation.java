@@ -2,11 +2,15 @@ package com.aschmid.vocabtrainer.sharedword;
 
 import com.aschmid.vocabtrainer.common.AbstractWordTranslation;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
-@Builder
+@SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity

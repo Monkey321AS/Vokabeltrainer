@@ -3,11 +3,15 @@ package com.aschmid.vocabtrainer.userword;
 import com.aschmid.vocabtrainer.common.AbstractWord;
 import com.aschmid.vocabtrainer.user.User;
 import jakarta.persistence.*;
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
 @Setter
-@Builder
+@SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
 @Entity
