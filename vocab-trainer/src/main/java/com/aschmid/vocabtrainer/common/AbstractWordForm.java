@@ -19,6 +19,7 @@ public abstract class AbstractWordForm {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
+  // The type of the form (e.g., past tense, plural, etc.)
   @Column(name = "form_type", nullable = false)
   private String formType;
 

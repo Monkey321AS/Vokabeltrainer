@@ -19,17 +19,22 @@ public abstract class AbstractWord {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
+  // The word in its base form (e.g., infinitive for verbs, singular for nouns)
   @Column(name = "base_form", nullable = false)
   private String baseForm;
 
+  // The word in its original script (if applicable)
   @Column(name = "script_form")
   private String scriptForm;
 
+  // A phonetic or romanized representation of the word
   @Column(name = "transliteration")
   private String transliteration;
 
+  // Type of the word (e.g., noun, verb, adjective)
+  @Enumerated(EnumType.STRING)
   @Column(name = "part_of_speech")
-  private String partOfSpeech;
+  private PartOfSpeech partOfSpeech;
 
   @Column(columnDefinition = "TEXT")
   private String notes;

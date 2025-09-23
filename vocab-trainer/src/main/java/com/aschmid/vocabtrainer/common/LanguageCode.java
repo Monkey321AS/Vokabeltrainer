@@ -1,8 +1,11 @@
 package com.aschmid.vocabtrainer.common;
 
+import lombok.Getter;
+
 /**
  * ISO 639-3 Language Codes with Display Names
  */
+@Getter
 public enum LanguageCode {
   // Germanische Sprachen
   DEU("deu", "Deutsch"),
@@ -67,14 +70,6 @@ public enum LanguageCode {
       }
     }
     return UND;
-  }
-
-  public String getCode() {
-    return code;
-  }
-
-  public String getDisplayName() {
-    return displayName;
   }
 
   @Override
