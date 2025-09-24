@@ -43,4 +43,15 @@ public class UserWordMapper {
       };
     }
   }
+
+  public UserWordResponse toUserWordResponse(UserWord userWord) {
+    return UserWordResponse.builder()
+        .id(userWord.getId())
+        .baseForm(userWord.getBaseForm())
+        .scriptForm(userWord.getScriptForm())
+        .transliteration(userWord.getTransliteration())
+        .partOfSpeech(userWord.getPartOfSpeech().name())
+        .notes(userWord.getNotes())
+        .build();
+  }
 }
