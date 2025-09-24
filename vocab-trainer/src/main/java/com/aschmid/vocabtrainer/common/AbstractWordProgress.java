@@ -1,10 +1,7 @@
 package com.aschmid.vocabtrainer.common;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
@@ -29,12 +26,15 @@ public abstract class AbstractWordProgress {
   @Version
   private Long version;
 
+  @Builder.Default
   @Column(name = "interval_days", nullable = false)
   private Integer intervalDays = 1;
 
+  @Builder.Default
   @Column(name = "ease_factor", nullable = false)
-  private Float easeFactor = 2.5f;
+  private Double easeFactor = 2.5;
 
+  @Builder.Default
   @Column(nullable = false)
   private Integer repetitions = 0;
 

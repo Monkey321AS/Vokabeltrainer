@@ -30,6 +30,7 @@ public class Deck {
   @Column(columnDefinition = "TEXT")
   private String description;
 
+  @Builder.Default
   @Column(name = "is_shared")
   private Boolean isShared = false;
 

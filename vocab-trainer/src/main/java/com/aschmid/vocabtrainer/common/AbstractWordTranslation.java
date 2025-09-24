@@ -32,6 +32,9 @@ public abstract class AbstractWordTranslation {
   @Column(nullable = false)
   private String translation;
 
+  @Column(columnDefinition = "TEXT")
+  private String context;
+
   @CreatedDate
   @Column(nullable = false, updatable = false)
   private LocalDateTime createdDate;
