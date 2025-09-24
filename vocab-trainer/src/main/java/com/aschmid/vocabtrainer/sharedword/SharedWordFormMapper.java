@@ -43,6 +43,9 @@ public class SharedWordFormMapper {
         case "participle" -> WordFormType.PARTICIPLE;
         case "infinitive" -> WordFormType.INFINITIVE;
         case "comparative" -> WordFormType.COMPARATIVE;
+        case "superlative" -> WordFormType.SUPERLATIVE;
+        default -> WordFormType.OTHER;
+      };
     }
   }
 }
