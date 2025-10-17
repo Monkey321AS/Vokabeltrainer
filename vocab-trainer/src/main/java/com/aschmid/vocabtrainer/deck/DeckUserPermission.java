@@ -36,6 +36,9 @@ public class DeckUserPermission {
   @Column(nullable = false)
   private DeckRole role;
 
+  @Column(name = "last_accessed_date")
+  private LocalDateTime lastAccessedDate;
+
   @CreatedDate
   @Column(nullable = false, updatable = false)
   private LocalDateTime createdDate;

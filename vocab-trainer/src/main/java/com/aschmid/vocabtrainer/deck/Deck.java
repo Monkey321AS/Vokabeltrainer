@@ -52,4 +52,8 @@ public class Deck {
   @LastModifiedDate
   @Column(insertable = false)
   private LocalDateTime lastModifiedDate;
+
+  @Version
+  @Column(name = "version")
+  private Long version;
 }
