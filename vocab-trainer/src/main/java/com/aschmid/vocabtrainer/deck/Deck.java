@@ -1,5 +1,7 @@
 package com.aschmid.vocabtrainer.deck;
 
+import com.aschmid.vocabtrainer.common.LanguageCode;
+import com.aschmid.vocabtrainer.common.LanguageCodeConverter;
 import com.aschmid.vocabtrainer.user.User;
 import jakarta.persistence.*;
 import lombok.*;
@@ -29,6 +31,10 @@ public class Deck {
 
   @Column(columnDefinition = "TEXT")
   private String description;
+
+  @Column(nullable = false, length = 3)
+  @Convert(converter = LanguageCodeConverter.class)
+  private LanguageCode language;
 
   @Builder.Default
   @Column(name = "is_shared")

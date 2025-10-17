@@ -11,6 +11,10 @@ public record DeckRequest(
     @NotBlank(message = "201")
     String title,
     String description,
+    @NotNull(message = "202")
+    @NotEmpty(message = "202")
+    @NotBlank(message = "202")
+    String language,
     Boolean isShared
 ) {
 }

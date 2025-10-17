@@ -16,8 +16,6 @@ import lombok.experimental.SuperBuilder;
 @Entity
 @Table(name = "shared_word_translation",
     indexes = {
-        @Index(name = "idx_shared_word_translation_language", columnList = "language"),
-        @Index(name = "idx_shared_word_translation_word_lang", columnList = "shared_word_id, language"),
         @Index(name = "idx_shared_word_translation_shared_word", columnList = "shared_word_id")
     })
 public class SharedWordTranslation extends AbstractWordTranslation {

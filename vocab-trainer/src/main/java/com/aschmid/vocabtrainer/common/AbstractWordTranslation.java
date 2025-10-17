@@ -25,10 +25,6 @@ public abstract class AbstractWordTranslation {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
 
-  @Column(nullable = false, length = 3)
-  @Convert(converter = LanguageCodeConverter.class)
-  private LanguageCode language;
-
   @Column(nullable = false)
   private String translation;
 

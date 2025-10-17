@@ -10,10 +10,6 @@ public record SharedWordTranslationRequest(
     @NotEmpty(message = "1201")
     @NotBlank(message = "1201")
     String translation,
-    @NotNull(message = "1202")
-    @NotEmpty(message = "1202")
-    @NotBlank(message = "1202")
-    String language,
     String context,
     @NotNull(message = "1203")
     Long sharedWordId
