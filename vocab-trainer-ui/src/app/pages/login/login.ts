@@ -1,0 +1,14 @@
+import {Component} from '@angular/core';
+import {AuthenticationRequest} from '../../services/models/authentication-request';
+
+@Component({
+  selector: 'app-login',
+  imports: [],
+  templateUrl: './login.html',
+  styleUrl: './login.scss'
+})
+export class Login {
+
+  authRequest: AuthenticationRequest = {email: '', password: ''};
+  errorMessage: Array<string> = [];
+}

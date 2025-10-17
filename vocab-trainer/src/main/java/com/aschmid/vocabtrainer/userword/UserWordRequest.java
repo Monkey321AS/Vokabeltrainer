@@ -14,9 +14,6 @@ public record UserWordRequest(
     @NotEmpty(message = "1002")
     @NotBlank(message = "1002")
     String scriptForm,
-    @NotNull(message = "1003")
-    @NotEmpty(message = "1003")
-    @NotBlank(message = "1003")
     String transliteration,
     String partOfSpeech,
     String notes
