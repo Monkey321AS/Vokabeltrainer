@@ -1,4 +1,4 @@
-package com.aschmid.vocabtrainer.authentication;
+package com.aschmid.vocabtrainer.authentication.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Builder
-public class RegistrationRequest {
+public class RegistrationRequestDto {
 
   @NotEmpty(message = "First name is mandatory")
   @NotBlank(message = "First name is mandatory")
