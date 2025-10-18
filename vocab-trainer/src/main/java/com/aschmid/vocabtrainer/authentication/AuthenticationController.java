@@ -1,5 +1,8 @@
 package com.aschmid.vocabtrainer.authentication;
 
+import com.aschmid.vocabtrainer.authentication.dto.AuthenticationRequestDto;
+import com.aschmid.vocabtrainer.authentication.dto.AuthenticationResponseDto;
+import com.aschmid.vocabtrainer.authentication.dto.RegistrationRequestDto;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
@@ -11,20 +14,20 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("auth")
 @RequiredArgsConstructor
-@Tag(name = "authentication")
+@Tag(name = "Authentication")
 public class AuthenticationController {
 
   private final AuthenticationService service;
 
   @PostMapping("/register")
   @ResponseStatus(HttpStatus.ACCEPTED)
-  public ResponseEntity<?> register(@RequestBody @Valid RegistrationRequest request) throws MessagingException {
+  public ResponseEntity<?> register(@RequestBody @Valid RegistrationRequestDto request) throws MessagingException {
     service.register(request);
     return ResponseEntity.accepted().build();
   }
 
   @PostMapping("/authenticate")
-  public ResponseEntity<AuthenticationResponse> authenticate(@RequestBody @Valid AuthenticationRequest request) {
+  public ResponseEntity<AuthenticationResponseDto> authenticate(@RequestBody @Valid AuthenticationRequestDto request) {
     return ResponseEntity.ok(service.authenticate(request));
   }
 

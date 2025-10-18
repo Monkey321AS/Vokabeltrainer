@@ -1,7 +1,22 @@
 package com.aschmid.vocabtrainer.chapter;
 
+import com.aschmid.vocabtrainer.chapter.dto.ChapterMapper;
+import com.aschmid.vocabtrainer.chapter.dto.ChapterRequestDto;
+import com.aschmid.vocabtrainer.chapter.dto.ChapterResponseDto;
+import com.aschmid.vocabtrainer.chapter.word.ChapterWord;
+import com.aschmid.vocabtrainer.chapter.word.ChapterWordRepository;
+import com.aschmid.vocabtrainer.chapter.word.dto.ChapterWordMapper;
+import com.aschmid.vocabtrainer.chapter.word.dto.ChapterWordRequestDto;
+import com.aschmid.vocabtrainer.common.PageResponse;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -12,12 +27,42 @@ public class ChapterService {
   private final ChapterWordRepository chapterWordRepository;
   private final ChapterWordMapper chapterWordMapper;
 
-  public Long save(ChapterRequest request) {
+  public Long save(ChapterRequestDto request) {
     Chapter chapter = chapterMapper.toChapter(request);
     return chapterRepository.save(chapter).getId();
   }
 
-  public Long addWord(ChapterWordRequest request) {
+  public ChapterResponseDto getById(Long id) {
+    Chapter chapter = chapterRepository.findById(id)
+        .orElseThrow(() -> new EntityNotFoundException("Chapter not found with id: " + id));
+    return chapterMapper.toChapterResponse(chapter);
+  }
+
+  public PageResponse<ChapterResponseDto> findAllChapters(int page, int size) {
+    Pageable pageable = PageRequest.of(page, size, Sort.by("orderIndex").ascending());
+    Page<Chapter> chapters = chapterRepository.findAll(pageable);
+    List<ChapterResponseDto> chapterResponsDtos = chapters.stream()
+        .map(chapterMapper::toChapterResponse)
+        .toList();
+    return new PageResponse<>(
+        chapterResponsDtos,
+        chapters.getNumber(),
+        chapters.getSize(),
+        chapters.getTotalElements(),
+        chapters.getTotalPages(),
+        chapters.isFirst(),
+        chapters.isLast()
+    );
+  }
+
+  public List<ChapterResponseDto> findChaptersByDeck(Long deckId) {
+    List<Chapter> chapters = chapterRepository.findByDeckIdOrderByOrderIndexAsc(deckId);
+    return chapters.stream()
+        .map(chapterMapper::toChapterResponse)
+        .toList();
+  }
+
+  public Long addWord(ChapterWordRequestDto request) {
     ChapterWord chapterWord = chapterWordMapper.toChapterWord(request);
     return chapterWordRepository.save(chapterWord).getId();
   }
