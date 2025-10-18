@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("decks")
+@RequestMapping("deck")
 @RequiredArgsConstructor
 @Tag(name = "Deck")
 public class DeckController {

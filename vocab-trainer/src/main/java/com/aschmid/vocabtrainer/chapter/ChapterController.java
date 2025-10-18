@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("chapters")
+@RequestMapping("chapter")
 @RequiredArgsConstructor
 @Tag(name = "Chapter")
 public class ChapterController {
@@ -42,7 +42,7 @@ public class ChapterController {
     return ResponseEntity.ok(service.findChaptersByDeck(deckId));
   }
 
-  @PostMapping("/words")
+  @PostMapping("/word")
   public ResponseEntity<Long> addWordToChapter(@Valid @RequestBody ChapterWordRequestDto request) {
     return ResponseEntity.ok(service.addWord(request));
   }
