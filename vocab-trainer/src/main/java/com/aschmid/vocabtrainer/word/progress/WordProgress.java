@@ -1,7 +1,6 @@
 package com.aschmid.vocabtrainer.word.progress;
 
 import com.aschmid.vocabtrainer.common.AbstractWordProgress;
-import com.aschmid.vocabtrainer.user.User;
 import com.aschmid.vocabtrainer.word.Word;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -29,7 +28,9 @@ public class WordProgress extends AbstractWordProgress {
   @JoinColumn(name = "word_id", nullable = false)
   private Word word;
 
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "user_id", nullable = false)
-  private User user;
+  /**
+   * Keycloak user ID (subject from JWT token)
+   */
+  @Column(name = "user_id", nullable = false, length = 100)
+  private String userId;
 }

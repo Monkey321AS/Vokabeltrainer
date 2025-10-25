@@ -7,7 +7,7 @@ import lombok.Getter;
  */
 @Getter
 public enum LanguageCode {
-  // Germanische Sprachen
+  // Germanic languages
   DEU("deu", "Deutsch"),
   ENG("eng", "English"),
   NLD("nld", "Nederlands"),
@@ -15,34 +15,34 @@ public enum LanguageCode {
   DAN("dan", "Dansk"),
   NOR("nor", "Norsk"),
 
-  // Romanische Sprachen
+  // Romance languages
   FRA("fra", "Français"),
   SPA("spa", "Español"),
   ITA("ita", "Italiano"),
   POR("por", "Português"),
   RON("ron", "Română"),
 
-  // Slawische Sprachen
+  // Slavic languages
   RUS("rus", "Русский"),
   POL("pol", "Polski"),
   CZE("ces", "Čeština"),
   SVK("slk", "Slovenčina"),
 
-  // Andere indoeuropäische Sprachen
+  // Other Indo-European languages
   GRE("ell", "Ελληνικά"),
 
-  // Asiatische Sprachen
+  // Asian languages
   CHI("cmn", "中文"), // Mandarin Chinese
   JPN("jpn", "日本語"),
   KOR("kor", "한국어"),
   THA("tha", "ไทย"),
   VIE("vie", "Tiếng Việt"),
 
-  // Semitische Sprachen
+  // Semitic languages
   ARA("ara", "العربية"),
   HEB("heb", "עברית"),
 
-  // Andere
+  // Other
   TUR("tur", "Türkçe"),
   FIN("fin", "Suomi"),
   HUN("hun", "Magyar"),

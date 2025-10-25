@@ -42,7 +42,7 @@ public class DeckMapper {
         .description(deck.getDescription())
         .language(deck.getLanguage() != null ? deck.getLanguage().getCode() : null)
         .isShared(deck.getIsShared())
-        .createdBy(deck.getCreatedBy() != null ? deck.getCreatedBy().getId() : null)
+        .createdBy(deck.getCreatedBy())
         .createdDate(deck.getCreatedDate())
         .lastModifiedDate(deck.getLastModifiedDate())
         .build();

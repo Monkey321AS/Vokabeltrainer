@@ -11,10 +11,7 @@ import java.util.List;
 @Repository
 public interface WordRepository extends JpaRepository<Word, Long> {
 
-  @Query("""
-         SELECT word FROM Word word WHERE word.deck.id = :deckId
-      """
-  )
+  @Query("SELECT word FROM Word word WHERE word.deck.id = :deckId")
   Page<Word> findByDeckId(Pageable pageable, Long deckId);
 
   List<Word> findByDeckIdOrderByCreatedDateDesc(Long deckId);

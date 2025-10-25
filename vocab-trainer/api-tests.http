@@ -1,0 +1,75 @@
+### Vocab Trainer API Tests with Keycloak
+
+### 1. Get Keycloak Token
+POST http://localhost:9090/realms/vocabtrainer/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type = password &
+client_id = vocab-trainer-client &
+username = testuser &
+password = testpassword
+
+> {%
+    client.global.set("auth_token", response.body.access_token);
+%}
+
+### 2. Create Word (requires Authentication)
+POST http://localhost:8088/word
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "baseForm": "Hund",
+  "scriptForm": "Hund",
+  "transliteration": null,
+  "partOfSpeech": "NOUN",
+  "notes": "Test Word",
+  "deckId": 1,
+  "translation": "Dog",
+  "context": "Der Hund bellt"
+}
+
+### 3. Get Word by ID
+GET http://localhost:8088/word/1
+Authorization: Bearer {{auth_token}}
+
+### 4. Get all Words of a Deck
+GET http://localhost:8088/word/deck/1?page=0&size=10
+Authorization: Bearer {{auth_token}}
+
+### 5. Create Deck (to assign Words to)
+POST http://localhost:8088/deck
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "title": "Test Deck",
+  "description": "My Test Deck",
+  "language": "deu",
+  "isShared": false
+}
+
+### 6. Get My Decks
+GET http://localhost:8088/deck/my-decks
+Authorization: Bearer {{auth_token}}
+
+### 7. Share Deck with another User (create DeckUserPermission)
+POST http://localhost:8088/deck/permissions
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "deckId": 1,
+  "userId": "other-keycloak-user-id",
+  "role": "EDITOR"
+}
+
+### 8. Get Shared Decks
+GET http://localhost:8088/deck/shared
+Authorization: Bearer {{auth_token}}
+
+### 9. Get Decks with Permissions for current User
+GET http://localhost:8088/deck/my-permissions
+Authorization: Bearer {{auth_token}}
+
+###

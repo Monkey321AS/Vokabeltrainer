@@ -2,7 +2,6 @@ package com.aschmid.vocabtrainer.deck;
 
 import com.aschmid.vocabtrainer.common.LanguageCode;
 import com.aschmid.vocabtrainer.common.LanguageCodeConverter;
-import com.aschmid.vocabtrainer.user.User;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedBy;
@@ -40,10 +39,12 @@ public class Deck {
   @Column(name = "is_shared")
   private Boolean isShared = false;
 
+  /**
+   * Keycloak user ID (subject from JWT token)
+   */
   @CreatedBy
-  @ManyToOne(fetch = FetchType.LAZY)
-  @JoinColumn(name = "created_by", nullable = false)
-  private User createdBy;
+  @Column(name = "created_by", nullable = false, length = 100)
+  private String createdBy;
 
   @CreatedDate
   @Column(nullable = false, updatable = false)

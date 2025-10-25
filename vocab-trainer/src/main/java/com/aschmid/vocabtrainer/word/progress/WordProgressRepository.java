@@ -12,14 +12,14 @@ import java.util.Optional;
 @Repository
 public interface WordProgressRepository extends JpaRepository<WordProgress, Long> {
 
-  Optional<WordProgress> findByWordIdAndUserId(Long wordId, Long userId);
+  Optional<WordProgress> findByWordIdAndUserId(Long wordId, String userId);
 
-  List<WordProgress> findByUserId(Long userId);
+  List<WordProgress> findByUserId(String userId);
 
-  List<WordProgress> findByUserIdAndNextReviewDueLessThanEqual(Long userId, LocalDate date);
+  List<WordProgress> findByUserIdAndNextReviewDueLessThanEqual(String userId, LocalDate date);
 
   @Query(
-      "SELECT wp FROM WordProgress wp WHERE wp.user.id = :userId AND wp.nextReviewDue <= :date ORDER BY wp" +
+      "SELECT wp FROM WordProgress wp WHERE wp.userId = :userId AND wp.nextReviewDue <= :date ORDER BY wp" +
           ".nextReviewDue ASC")
-  List<WordProgress> findDueWordsForUser(@Param("userId") Long userId, @Param("date") LocalDate date);
+  List<WordProgress> findDueWordsForUser(@Param("userId") String userId, @Param("date") LocalDate date);
 }

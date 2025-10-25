@@ -55,8 +55,8 @@ public class DeckService {
     );
   }
 
-  public List<DeckResponseDto> findDecksByUser(Long userId) {
-    List<Deck> decks = deckRepository.findByCreatedByIdOrderByCreatedDateDesc(userId);
+  public List<DeckResponseDto> findDecksByUser(String userId) {
+    List<Deck> decks = deckRepository.findByCreatedByOrderByCreatedDateDesc(userId);
     return decks.stream()
         .map(deckMapper::toDeckResponse)
         .toList();
@@ -69,7 +69,7 @@ public class DeckService {
         .toList();
   }
 
-  public List<DeckResponseDto> findDecksWithUserPermission(Long userId) {
+  public List<DeckResponseDto> findDecksWithUserPermission(String userId) {
     List<Deck> decks = deckRepository.findDecksWithUserPermission(userId);
     return decks.stream()
         .map(deckMapper::toDeckResponse)

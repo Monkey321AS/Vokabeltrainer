@@ -9,7 +9,6 @@ import com.aschmid.vocabtrainer.deck.Deck;
 import com.aschmid.vocabtrainer.deck.DeckRepository;
 import com.aschmid.vocabtrainer.deck.DeckTouchService;
 import com.aschmid.vocabtrainer.deck.userpermission.DeckUserPermissionRepository;
-import com.aschmid.vocabtrainer.user.User;
 import com.aschmid.vocabtrainer.word.dto.WordMapper;
 import com.aschmid.vocabtrainer.word.dto.WordRequestDto;
 import com.aschmid.vocabtrainer.word.dto.WordResponseDto;
@@ -33,6 +32,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -59,7 +59,7 @@ public class WordService {
 
   @Transactional
   public Long save(WordRequestDto request, Authentication connectedUser) {
-    User user = ((User) connectedUser.getPrincipal());
+    String userId = ((Jwt) connectedUser.getPrincipal()).getSubject();
 
     // Create and save the word
     Word word = wordMapper.toWord(request);
@@ -87,7 +87,7 @@ public class WordService {
     // Create initial WordProgress for the user who created the word
     WordProgress wordProgress = WordProgress.builder()
         .word(word)
-        .user(user)
+        .userId(userId)
         .build();
     wordProgressRepository.save(wordProgress);
 
@@ -133,7 +133,7 @@ public class WordService {
    * user accesses a deck to learn. Only creates missing entries to save database operations.
    */
   @Transactional
-  public void ensureWordProgressForDeck(Long deckId, Long userId) {
+  public void ensureWordProgressForDeck(Long deckId, String userId) {
     List<Word> allWordsInDeck = wordRepository.findByDeckIdOrderByCreatedDateDesc(deckId);
 
     for (Word word : allWordsInDeck) {
@@ -142,7 +142,7 @@ public class WordService {
         // Create new WordProgress entry
         WordProgress wordProgress = WordProgress.builder()
             .word(word)
-            .user(User.builder().id(userId).build()) // Use proxy to avoid loading full user
+            .userId(userId)
             .build();
         wordProgressRepository.save(wordProgress);
       }
@@ -160,7 +160,7 @@ public class WordService {
    * @return true if new WordProgress entries were created, false if no sync was needed
    */
   @Transactional
-  public boolean syncWordProgressIfNeeded(Long deckId, Long userId) {
+  public boolean syncWordProgressIfNeeded(Long deckId, String userId) {
     // Get the deck to check its last modified date
     Deck deck = deckRepository.findById(deckId)
         .orElseThrow(() -> new EntityNotFoundException("Deck not found with id: " + deckId));

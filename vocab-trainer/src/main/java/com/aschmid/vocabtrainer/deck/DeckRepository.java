@@ -10,10 +10,10 @@ import java.util.List;
 @Repository
 public interface DeckRepository extends JpaRepository<Deck, Long> {
 
-  List<Deck> findByCreatedByIdOrderByCreatedDateDesc(Long userId);
+  List<Deck> findByCreatedByOrderByCreatedDateDesc(String userId);
 
   List<Deck> findByIsSharedTrueOrderByCreatedDateDesc();
 
-  @Query("SELECT d FROM Deck d JOIN DeckUserPermission dup ON d.id = dup.deck.id WHERE dup.user.id = :userId")
-  List<Deck> findDecksWithUserPermission(@Param("userId") Long userId);
+  @Query("SELECT d FROM Deck d JOIN DeckUserPermission dup ON d.id = dup.deck.id WHERE dup.userId = :userId")
+  List<Deck> findDecksWithUserPermission(@Param("userId") String userId);
 }

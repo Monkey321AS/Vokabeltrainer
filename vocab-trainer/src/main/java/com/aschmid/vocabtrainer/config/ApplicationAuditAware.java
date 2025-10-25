@@ -1,21 +1,28 @@
 package com.aschmid.vocabtrainer.config;
 
-import com.aschmid.vocabtrainer.user.User;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 import java.util.Optional;
 
-public class ApplicationAuditAware implements AuditorAware<Long> {
+public class ApplicationAuditAware implements AuditorAware<String> {
   @Override
-  public Optional<Long> getCurrentAuditor() {
+  public Optional<String> getCurrentAuditor() {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
       return Optional.empty();
     }
-    User userPrincipal = (User) authentication.getPrincipal();
-    return Optional.ofNullable(userPrincipal.getId());
+
+    // Extract user ID (subject) from Keycloak JWT
+    Object principal = authentication.getPrincipal();
+    if (principal instanceof Jwt) {
+      Jwt jwt = (Jwt) principal;
+      return Optional.ofNullable(jwt.getSubject());
+    }
+
+    return Optional.empty();
   }
 }

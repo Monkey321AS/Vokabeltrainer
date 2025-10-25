@@ -11,9 +11,9 @@ public interface DeckUserPermissionRepository extends JpaRepository<DeckUserPerm
 
   List<DeckUserPermission> findByDeckId(Long deckId);
 
-  List<DeckUserPermission> findByUserId(Long userId);
+  List<DeckUserPermission> findByUserId(String userId);
 
-  Optional<DeckUserPermission> findByDeckIdAndUserId(Long deckId, Long userId);
+  Optional<DeckUserPermission> findByDeckIdAndUserId(Long deckId, String userId);
 
-  void deleteByDeckIdAndUserId(Long deckId, Long userId);
+  void deleteByDeckIdAndUserId(Long deckId, String userId);
 }

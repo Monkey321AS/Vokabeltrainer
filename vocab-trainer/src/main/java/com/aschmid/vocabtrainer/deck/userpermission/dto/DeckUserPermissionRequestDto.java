@@ -7,7 +7,7 @@ public record DeckUserPermissionRequestDto(
     @NotNull(message = "801")
     Long deckId,
     @NotNull(message = "802")
-    Long userId,
+    String userId,
     @NotNull(message = "803")
     String role
 ) {

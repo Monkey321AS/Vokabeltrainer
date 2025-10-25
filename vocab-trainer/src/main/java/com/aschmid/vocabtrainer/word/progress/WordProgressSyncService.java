@@ -1,6 +1,5 @@
 package com.aschmid.vocabtrainer.word.progress;
 
-import com.aschmid.vocabtrainer.user.User;
 import com.aschmid.vocabtrainer.word.Word;
 import com.aschmid.vocabtrainer.word.WordRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +24,7 @@ public class WordProgressSyncService {
    * user accesses a deck to learn. Only creates missing entries to save database operations.
    */
   @Transactional
-  public void ensureWordProgressForDeck(Long deckId, Long userId) {
+  public void ensureWordProgressForDeck(Long deckId, String userId) {
     List<Word> allWordsInDeck = wordRepository.findByDeckIdOrderByCreatedDateDesc(deckId);
 
     for (Word word : allWordsInDeck) {
@@ -34,7 +33,7 @@ public class WordProgressSyncService {
         // Create new WordProgress entry
         WordProgress wordProgress = WordProgress.builder()
             .word(word)
-            .user(User.builder().id(userId).build()) // Use proxy to avoid loading full user
+            .userId(userId)
             .build();
         wordProgressRepository.save(wordProgress);
       }
@@ -45,7 +44,7 @@ public class WordProgressSyncService {
    * Batch version for better performance with large decks. Creates all missing WordProgress entries in one go.
    */
   @Transactional
-  public void ensureWordProgressForDeckBatch(Long deckId, Long userId) {
+  public void ensureWordProgressForDeckBatch(Long deckId, String userId) {
     List<Word> allWordsInDeck = wordRepository.findByDeckIdOrderByCreatedDateDesc(deckId);
 
     // Get all existing WordProgress entries for this user and deck
@@ -59,7 +58,7 @@ public class WordProgressSyncService {
         .filter(word -> !existingWordIds.contains(word.getId()))
         .map(word -> WordProgress.builder()
             .word(word)
-            .user(User.builder().id(userId).build())
+            .userId(userId)
             .build())
         .collect(java.util.stream.Collectors.toList());
 

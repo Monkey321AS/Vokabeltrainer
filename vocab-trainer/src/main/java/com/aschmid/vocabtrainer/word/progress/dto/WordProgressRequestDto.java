@@ -17,6 +17,6 @@ public record WordProgressRequestDto(
     @NotNull(message = "1304")
     Long wordId,
     @NotNull(message = "1305")
-    Long userId
+    String userId
 ) {
 }

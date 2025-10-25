@@ -15,8 +15,7 @@ public class DeckResponseDto {
   private String description;
   private String language;
   private Boolean isShared;
-  private Long createdBy;
+  private String createdBy;
   private LocalDateTime createdDate;
   private LocalDateTime lastModifiedDate;
 }
-

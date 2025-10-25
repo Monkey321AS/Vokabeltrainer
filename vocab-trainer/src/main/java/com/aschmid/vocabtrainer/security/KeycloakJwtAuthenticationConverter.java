@@ -10,7 +10,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -27,14 +27,34 @@ public class KeycloakJwtAuthenticationConverter implements Converter<Jwt, Abstra
             new JwtGrantedAuthoritiesConverter().convert(source).stream(),
             extractResourceRoles(source).stream()
         ).collect(Collectors.toSet())
-
     );
   }
 
   private Collection<? extends GrantedAuthority> extractResourceRoles(Jwt jwt) {
-    var resourceAccess = new HashMap<>(jwt.getClaim("resource_access"));
-    var eternal = (Map<String, List<String>>) resourceAccess.get("account");
-    var roles = eternal.get("roles");
-    return roles.stream().map(role -> new SimpleGrantedAuthority("ROLE_" + role.replace("-", "_"))).collect(toSet());
+    try {
+      Map<String, Object> resourceAccess = jwt.getClaim("resource_access");
+      if (resourceAccess == null || resourceAccess.isEmpty()) {
+        return Collections.emptyList();
+      }
+
+      @SuppressWarnings("unchecked")
+      Map<String, Object> account = (Map<String, Object>) resourceAccess.get("account");
+      if (account == null) {
+        return Collections.emptyList();
+      }
+
+      @SuppressWarnings("unchecked")
+      List<String> roles = (List<String>) account.get("roles");
+      if (roles == null || roles.isEmpty()) {
+        return Collections.emptyList();
+      }
+
+      return roles.stream()
+          .map(role -> new SimpleGrantedAuthority("ROLE_" + role.replace("-", "_")))
+          .collect(toSet());
+    } catch (Exception e) {
+      // Fallback for tests or when Keycloak claims are missing
+      return Collections.emptyList();
+    }
   }
 }

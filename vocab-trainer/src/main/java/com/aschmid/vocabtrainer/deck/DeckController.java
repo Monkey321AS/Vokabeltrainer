@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -40,7 +41,13 @@ public class DeckController {
   }
 
   @GetMapping("/user/{user-id}")
-  public ResponseEntity<List<DeckResponseDto>> findDecksByUser(@PathVariable("user-id") Long userId) {
+  public ResponseEntity<List<DeckResponseDto>> findDecksByUser(@PathVariable("user-id") String userId) {
+    return ResponseEntity.ok(service.findDecksByUser(userId));
+  }
+
+  @GetMapping("/my-decks")
+  public ResponseEntity<List<DeckResponseDto>> findMyDecks(Authentication authentication) {
+    String userId = ((Jwt) authentication.getPrincipal()).getSubject();
     return ResponseEntity.ok(service.findDecksByUser(userId));
   }
 
@@ -50,7 +57,13 @@ public class DeckController {
   }
 
   @GetMapping("/user/{user-id}/permissions")
-  public ResponseEntity<List<DeckResponseDto>> findDecksWithUserPermission(@PathVariable("user-id") Long userId) {
+  public ResponseEntity<List<DeckResponseDto>> findDecksWithUserPermission(@PathVariable("user-id") String userId) {
+    return ResponseEntity.ok(service.findDecksWithUserPermission(userId));
+  }
+
+  @GetMapping("/my-permissions")
+  public ResponseEntity<List<DeckResponseDto>> findMyDecksWithPermission(Authentication authentication) {
+    String userId = ((Jwt) authentication.getPrincipal()).getSubject();
     return ResponseEntity.ok(service.findDecksWithUserPermission(userId));
   }
 
