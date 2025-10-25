@@ -14,79 +14,106 @@ docker run -p 9090:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin
 
 ## 3. Realm erstellen
 
-1. Klicke auf den Dropdown neben "master" oben links
-2. Klicke "Create Realm"
+1. Klicke "Manage realms"
+2. Klicke auf "Create new realm"
 3. Name: `vocabtrainer`
 4. Klick "Create"
 
 ## 4. Client erstellen
 
-1. Gehe zu "Clients" im Menü
-2. Klick "Create client"
+1. Gehe zu "Clients" im linken Menü
+2. Klicke "Create client"
+
+### Schritt 1: General Settings
+
 3. Konfiguration:
+    - **Client type**: `OpenID Connect`
     - **Client ID**: `vocab-trainer-client`
-    - **Client Protocol**: `openid-connect`
-    - Klick "Next"
+    - Klicke "Next"
 
-4. **Capability config**:
-    - ✅ Client authentication: ON (für Backend)
-    - ✅ Authorization: OFF
-    - ✅ Standard flow: ON
-    - ✅ Direct access grants: ON (für Password Grant - zum Testen)
-    - ✅ Implicit flow: OFF
-    - ✅ Service accounts roles: ON
-    - Klick "Next"
+### Schritt 2: Capability config
 
-5. **Login settings**:
-    - Valid redirect URIs: `http://localhost:4200/*` (für Angular Frontend)
-    - Web Origins: `http://localhost:4200`
-    - Klick "Save"
+4. **Authentication flow** - Setze folgende Häkchen:
+    - ✅ **Standard flow** (für Browser-Login mit Authorization Code Flow)
+    - ✅ **Direct access grants** (für Username/Password Grant - wichtig für Tests!)
+    - ❌ **Implicit flow** (NICHT aktivieren - veraltet und unsicher)
+    - ❌ **Service accounts roles** (NICHT benötigt - nur für Machine-to-Machine Authentifizierung)
+    - ❌ **OAuth 2.0 Device Authorization Grant** (NICHT benötigt)
+    - ❌ **OIDC CIBA Grant** (NICHT benötigt)
+    - ❌ **Standard Token Exchange** (NICHT benötigt)
 
-6. **Credentials Tab**:
-    - Notiere dir das **Client Secret** (wird später im Frontend benötigt)
+5. **Client authentication**:
+    - **Empfehlung für Development/Testing**: ❌ **OFF** (Public Client - kein Secret benötigt)
+    - **Alternative für mehr Sicherheit**: ✅ **ON** (Confidential Client - benötigt Client Secret)
+
+   **Wenn du OFF wählst:**
+    - Kein Client Secret erforderlich
+    - Einfacher für Testing
+    - Token-Abruf funktioniert ohne Secret
+    - **Setze "Authorization" auf OFF**
+
+   **Wenn du ON wählst (wie in deinem Screenshot):**
+    - Client Secret wird generiert
+    - Mehr Sicherheit
+    - Token-Abruf benötigt das Secret
+    - **Setze "Authorization" auf OFF** (außer du brauchst Fine-grained Authorization)
+
+6. **Authorization**:
+    - ❌ **OFF** lassen (du brauchst keine Fine-grained Authorization Policies)
+
+7. Klicke "Next"
+
+### Schritt 3: Login settings
+
+6. **Login settings**:
+    - **Root URL**: `http://localhost:4200`
+    - **Home URL**: `http://localhost:4200`
+    - **Valid redirect URIs**: `http://localhost:4200/*`
+    - **Valid post logout redirect URIs**: `http://localhost:4200/*`
+    - **Web Origins**: `http://localhost:4200`
+    - Klicke "Save"
 
 ## 5. Test-User erstellen
 
-1. Gehe zu "Users" im Menü
-2. Klick "Add user"
+1. Gehe zu "Users" im linken Menü
+2. Klicke "Create new user"
 3. Konfiguration:
     - **Username**: `testuser`
     - **Email**: `test@example.com`
     - **First name**: `Test`
     - **Last name**: `User`
-    - ✅ Email verified: ON
-    - Klick "Create"
+    - ✅ **Email verified**: ON (wichtig!)
+    - Klicke "Create"
 
-4. **Credentials Tab**:
-    - Klick "Set password"
+4. **Credentials Tab** (Passwort setzen):
+    - Klicke auf den Tab "Credentials"
+    - Klicke "Set password"
     - **Password**: `testpassword`
     - **Password confirmation**: `testpassword`
-    - ✅ Temporary: OFF (wichtig!)
-    - Klick "Save"
+    - ❌ **Temporary**: OFF (wichtig! Sonst muss User beim ersten Login das Passwort ändern)
+    - Klicke "Save"
+    - Bestätige mit "Save password"
 
 ## 6. Realm Roles erstellen (optional)
 
-1. Gehe zu "Realm roles"
-2. Klick "Create role"
-3. Role name: `USER`
-4. Klick "Save"
+1. Gehe zu "Realm roles" im linken Menü
+2. Klicke "Create role"
+3. **Role name**: `USER`
+4. Klicke "Save"
 
 5. Weise die Rolle dem User zu:
-    - Gehe zu Users → testuser
+    - Gehe zu "Users" → klicke auf "testuser"
     - Tab "Role mapping"
-    - Klick "Assign role"
+    - Klicke "Assign role"
+    - Filtere bei "realm roles"
     - Wähle "USER"
-    - Klick "Assign"
+    - Klicke "Assign"
 
-## 7. Token Service Account konfigurieren (für Client Credentials)
+## 7. Test: Token abrufen
 
-1. Gehe zu Clients → `vocab-trainer-client`
-2. Tab "Service account roles"
-3. Weise benötigte Rollen zu
+### Mit IntelliJ HTTP Client (empfohlen):
 
-## 8. Test: Token abrufen
-
-### Mit IntelliJ HTTP Client:
+Öffne die Datei `api-tests.http` und führe Schritt 1 aus:
 
 ```http
 POST http://localhost:9090/realms/vocabtrainer/protocol/openid-connect/token
@@ -103,16 +130,28 @@ curl -X POST http://localhost:9090/realms/vocabtrainer/protocol/openid-connect/t
   -d "grant_type=password&client_id=vocab-trainer-client&username=testuser&password=testpassword"
 ```
 
-## 9. Token dekodieren und testen
+### Erwartete Response:
 
-Gehe zu https://jwt.io und füge den Access Token ein, um zu sehen:
+```json
+{
+  "access_token": "eyJhbGciOiJSUzI1NiIsInR5cCI...",
+  "expires_in": 300,
+  "refresh_expires_in": 1800,
+  "refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCI...",
+  "token_type": "Bearer"
+}
+```
+
+## 8. Token dekodieren und testen
+
+Gehe zu https://jwt.io und füge den `access_token` ein, um zu sehen:
 
 - `sub`: User ID (wird als `userId` in deiner DB gespeichert)
 - `preferred_username`: testuser
 - `email`: test@example.com
 - `realm_access.roles`: Array mit Rollen
 
-## 10. Spring Boot application-dev.yml Konfiguration
+## 9. Spring Boot application-dev.yml Konfiguration
 
 Deine Konfiguration sollte sein:
 
@@ -126,6 +165,26 @@ spring:
 ```
 
 ✅ Das hast du bereits korrekt konfiguriert!
+
+## 10. Wichtige Hinweise
+
+### Warum "Direct access grants"?
+
+- Ermöglicht Username/Password Grant (Resource Owner Password Credentials Flow)
+- Ideal für Backend-Tests und die `api-tests.http` Datei
+- **Nicht für Produktion empfohlen**, nur für Development und Testing
+
+### Warum "Client authentication" OFF?
+
+- Macht den Client zu einem "Public Client"
+- Kein Client Secret erforderlich
+- Einfacher für Testing und Frontend-Integration
+- Für Produktion: Überlege, ob du einen vertraulichen Client brauchst
+
+### Standard flow vs Direct access grants
+
+- **Standard flow**: Für Browser-basierte Logins (Authorization Code Flow) - sicher für Produktion
+- **Direct access grants**: Für direkte Username/Password Authentifizierung - nur für Tests
 
 ## Schnell-Setup Script (PowerShell)
 
@@ -169,5 +228,23 @@ docker rm -f keycloak-vocabtrainer
 - **Token Endpoint**: http://localhost:9090/realms/vocabtrainer/protocol/openid-connect/token
 - **User Info**: http://localhost:9090/realms/vocabtrainer/protocol/openid-connect/userinfo
 - **JWKS (Public Keys)**: http://localhost:9090/realms/vocabtrainer/protocol/openid-connect/certs
+- **Well-Known Config**: http://localhost:9090/realms/vocabtrainer/.well-known/openid-configuration
 
+## Troubleshooting
 
+### "Invalid credentials" beim Token-Abruf
+
+- Prüfe, ob der User `testuser` existiert
+- Prüfe, ob das Passwort korrekt gesetzt ist
+- Stelle sicher, dass "Temporary" auf OFF steht
+
+### "Client not found"
+
+- Prüfe, ob der Realm `vocabtrainer` aktiv ist (Dropdown oben links)
+- Prüfe die Client ID: `vocab-trainer-client` (exakt so schreiben)
+
+### "Unauthorized" beim API-Aufruf
+
+- Prüfe, ob der Token nicht abgelaufen ist (expires_in: 300 Sekunden = 5 Minuten)
+- Prüfe, ob die `issuer-uri` in `application-dev.yml` korrekt ist
+- Stelle sicher, dass Keycloak läuft

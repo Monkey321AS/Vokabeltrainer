@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.List;
+
 public record WordRequestDto(
     // Part of Word entity
     @NotNull(message = "1001")
@@ -17,8 +19,7 @@ public record WordRequestDto(
     // Part of translation
     @NotNull(message = "1002")
     @NotEmpty(message = "1002")
-    @NotBlank(message = "1002")
-    String translation,
+    List<String> translations,
     String context,
     // Deck association
     @NotNull(message = "1003")

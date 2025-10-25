@@ -65,13 +65,15 @@ public class WordService {
     Word word = wordMapper.toWord(request);
     word = wordRepository.save(word);
 
-    // Create the translation
-    WordTranslation translation = WordTranslation.builder()
-        .translation(request.translation())
-        .context(request.context())
-        .word(word)
-        .build();
-    wordTranslationRepository.save(translation);
+    // Create translations for each entry in the list
+    for (String translationText : request.translations()) {
+      WordTranslation translation = WordTranslation.builder()
+          .translation(translationText)
+          .context(request.context())
+          .word(word)
+          .build();
+      wordTranslationRepository.save(translation);
+    }
 
     // Associate with chapter if provided
     if (request.chapterId() != null) {

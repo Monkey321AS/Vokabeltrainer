@@ -6,15 +6,17 @@ Content-Type: application/x-www-form-urlencoded
 
 grant_type = password &
 client_id = vocab-trainer-client &
+client_secret = JaivojaYmt1maZGU1KpV4bI8CchMwOAU &
 username = testuser &
 password = testpassword
 
 > {%
     client.global.set("auth_token", response.body.access_token);
+    client.log("Token erhalten: " + response.body.access_token.substring(0, 20) + "...");
 %}
 
 ### 2. Create Word (requires Authentication)
-POST http://localhost:8088/word
+POST http://localhost:8088/api/v1/word
 Authorization: Bearer {{auth_token}}
 Content-Type: application/json
 
@@ -25,20 +27,27 @@ Content-Type: application/json
   "partOfSpeech": "NOUN",
   "notes": "Test Word",
   "deckId": 1,
-  "translation": "Dog",
+  "translations": [
+    "Dog",
+    "Hound"
+  ],
   "context": "Der Hund bellt"
 }
 
 ### 3. Get Word by ID
-GET http://localhost:8088/word/1
+GET http://localhost:8088/api/v1/word/1
 Authorization: Bearer {{auth_token}}
 
 ### 4. Get all Words of a Deck
-GET http://localhost:8088/word/deck/1?page=0&size=10
+GET http://localhost:8088/api/v1/word/deck/1?page=0&size=10
 Authorization: Bearer {{auth_token}}
 
-### 5. Create Deck (to assign Words to)
-POST http://localhost:8088/deck
+### 5. Get all Translations for a Word
+GET http://localhost:8088/api/v1/translation/word/1
+Authorization: Bearer {{auth_token}}
+
+### 6. Create Deck (to assign Words to)
+POST http://localhost:8088/api/v1/deck
 Authorization: Bearer {{auth_token}}
 Content-Type: application/json
 
@@ -49,27 +58,32 @@ Content-Type: application/json
   "isShared": false
 }
 
-### 6. Get My Decks
-GET http://localhost:8088/deck/my-decks
+> {%
+    client.global.set("deck_id", response.body);
+    client.log("Deck erstellt mit ID: " + response.body);
+%}
+
+### 7. Get My Decks
+GET http://localhost:8088/api/v1/deck/my-decks
 Authorization: Bearer {{auth_token}}
 
-### 7. Share Deck with another User (create DeckUserPermission)
-POST http://localhost:8088/deck/permissions
+### 8. Share Deck with yourself (zum Testen - mit dynamischer Deck-ID)
+POST http://localhost:8088/api/v1/deck/permissions
 Authorization: Bearer {{auth_token}}
 Content-Type: application/json
 
 {
-  "deckId": 1,
-  "userId": "other-keycloak-user-id",
-  "role": "EDITOR"
+  "deckId": {{deck_id}},
+  "userId": "c303bdfc-2c8f-4862-831d-d1244c01ee01",
+  "role": "VIEWER"
 }
 
-### 8. Get Shared Decks
-GET http://localhost:8088/deck/shared
+### 9. Get Shared Decks
+GET http://localhost:8088/api/v1/deck/shared
 Authorization: Bearer {{auth_token}}
 
-### 9. Get Decks with Permissions for current User
-GET http://localhost:8088/deck/my-permissions
+### 10. Get Decks with Permissions for current User
+GET http://localhost:8088/api/v1/deck/my-permissions
 Authorization: Bearer {{auth_token}}
 
 ###

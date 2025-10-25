@@ -15,6 +15,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -73,7 +75,7 @@ class WordControllerTest {
         null,             // transliteration
         "NOUN",           // partOfSpeech
         "Test Notes",     // notes
-        "Dog",            // translation
+        List.of("Dog"),   // translations
         "Der Hund bellt", // context
         testDeck.getId(), // deckId
         null              // chapterId
@@ -103,7 +105,7 @@ class WordControllerTest {
         null,
         "NOUN",
         null,
-        "Cat",
+        List.of("Cat"),
         null,
         testDeck.getId(),
         null
@@ -139,7 +141,7 @@ class WordControllerTest {
           null,
           "NOUN",
           null,
-          "Word" + i,
+          List.of("Word" + i),
           null,
           testDeck.getId(),
           null
@@ -173,7 +175,7 @@ class WordControllerTest {
         null,
         "NOUN",
         null,
-        "Dog",
+        List.of("Dog"),
         null,
         testDeck.getId(),
         null
@@ -195,7 +197,7 @@ class WordControllerTest {
         null,
         "NOUN",
         null,
-        "Dog",
+        List.of("Dog"),
         null,
         99999L, // Non-existent deck
         null
@@ -208,5 +210,44 @@ class WordControllerTest {
             .content(objectMapper.writeValueAsString(request)))
         .andExpect(status().isInternalServerError())
         .andExpect(jsonPath("$.error").value("Deck not found with id: 99999"));
+  }
+
+  @Test
+  void testGetAllTranslationsByWordId_WithJwtAuth_ShouldReturnTranslations() throws Exception {
+    // Given - Create a word with multiple translations
+    WordRequestDto createRequest = new WordRequestDto(
+        "Hund",
+        "Hund",
+        null,
+        "NOUN",
+        "Test Notes",
+        List.of("Dog", "Hound", "Pooch"),
+        "Der Hund bellt",
+        testDeck.getId(),
+        null
+    );
+
+    String createResponse = mockMvc.perform(post("/word")
+            .with(jwt().jwt(builder -> builder.subject(TEST_USER_ID)))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(createRequest)))
+        .andExpect(status().isOk())
+        .andReturn()
+        .getResponse()
+        .getContentAsString();
+
+    Long wordId = Long.parseLong(createResponse);
+
+    // When & Then - Get all translations for the word
+    mockMvc.perform(get("/translation/word/" + wordId)
+            .with(jwt().jwt(builder -> builder.subject(TEST_USER_ID))))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$").isArray())
+        .andExpect(jsonPath("$", hasSize(3)))
+        .andExpect(jsonPath("$[0].translation").exists())
+        .andExpect(jsonPath("$[0].context").value("Der Hund bellt"))
+        .andExpect(jsonPath("$[0].wordId").value(wordId))
+        .andExpect(jsonPath("$[1].translation").exists())
+        .andExpect(jsonPath("$[2].translation").exists());
   }
 }

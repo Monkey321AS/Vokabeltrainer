@@ -26,4 +26,15 @@ public class WordTranslationMapper {
 
     return builder.build();
   }
+
+  public WordTranslationResponseDto toWordTranslationResponse(WordTranslation wordTranslation) {
+    return WordTranslationResponseDto.builder()
+        .id(wordTranslation.getId())
+        .translation(wordTranslation.getTranslation())
+        .context(wordTranslation.getContext())
+        .wordId(wordTranslation.getWord() != null ? wordTranslation.getWord().getId() : null)
+        .createdDate(wordTranslation.getCreatedDate())
+        .lastModifiedDate(wordTranslation.getLastModifiedDate())
+        .build();
+  }
 }

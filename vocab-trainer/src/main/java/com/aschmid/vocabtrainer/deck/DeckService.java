@@ -78,6 +78,11 @@ public class DeckService {
 
   public Long addUserPermission(DeckUserPermissionRequestDto request) {
     DeckUserPermission deckUserPermission = deckUserPermissionMapper.toDeckUserPermission(request);
+    Deck deck = deckUserPermission.getDeck();
+    if (deck != null && !deck.getIsShared()) {
+      deck.setIsShared(true);
+      deckRepository.save(deck);
+    }
     return deckUserPermissionRepository.save(deckUserPermission).getId();
   }
 }

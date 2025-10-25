@@ -25,16 +25,16 @@ public class SecurityConfig {
             req -> req
                 .requestMatchers(
                     "/auth/**",
-                    "/v2/api-docs/",
-                    "/v3/api-docs/",
+                    "/v2/api-docs/**",
                     "/v3/api-docs/**",
-                    "/swagger-ressources",
-                    "/swagger-ressources/**",
+                    "/swagger-resources/**",
                     "/configuration/ui",
                     "/configuration/security",
                     "/swagger-ui/**",
                     "/webjars/**",
-                    "/swagger-ui.html")
+                    "/swagger-ui.html",
+                    "/api/v1/v3/api-docs/**",
+                    "/api/v1/swagger-ui/**")
                 .permitAll()
                 .anyRequest()
                 .authenticated()

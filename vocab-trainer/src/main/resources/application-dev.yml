@@ -33,5 +33,13 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: "http://localhost:9090/realms/vocabtrainer"
+  mvc:
+    servlet:
+      path: /api/v1
+
+logging:
+  level:
+    org.hibernate.tool.schema: ERROR
+
 server:
   port: 8088
