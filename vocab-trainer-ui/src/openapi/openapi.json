@@ -31,17 +31,18 @@
     }
   ],
   "paths": {
-    "/userWords": {
+    "/word": {
       "post": {
         "tags": [
-          "UserWord"
+          "Word"
         ],
-        "operationId": "createUserWord",
+        "summary": "Create a new word",
+        "operationId": "createWord",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UserWordRequest"
+                "$ref": "#/components/schemas/WordRequestDto"
               }
             }
           },
@@ -49,7 +50,7 @@
         },
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Word successfully created",
             "content": {
               "application/json": {
                 "schema": {
@@ -58,63 +59,39 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/auth/register": {
-      "post": {
-        "tags": [
-          "authentication"
-        ],
-        "operationId": "register",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RegistrationRequest"
+          },
+          "400": {
+            "description": "Invalid input data. Possible validation errors:\n- 1001: baseForm is required and must not be blank\n- 1002: translations list is required and must not be empty\n- 1003: deckId is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "example": {
+                  "validationErrors": [
+                    "1001",
+                    "1002"
+                  ]
+                }
               }
             }
           },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Accepted",
+          "401": {
+            "description": "Not authenticated",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "$ref": "#/components/schemas/ExceptionResponse"
                 }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/auth/authenticate": {
-      "post": {
-        "tags": [
-          "authentication"
-        ],
-        "operationId": "authenticate",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AuthenticationRequest"
               }
             }
           },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
+          "403": {
+            "description": "No permission to create words",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthenticationResponse"
+                  "$ref": "#/components/schemas/ExceptionResponse"
                 }
               }
             }
@@ -122,43 +99,13 @@
         }
       }
     },
-    "/userWords/{userWord-id}": {
+    "/deck": {
       "get": {
         "tags": [
-          "UserWord"
+          "Deck"
         ],
-        "operationId": "getById",
-        "parameters": [
-          {
-            "name": "userWord-id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserWordResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/userWords/user": {
-      "get": {
-        "tags": [
-          "UserWord"
-        ],
-        "operationId": "findAllUserWordsByUser",
+        "summary": "Find all decks with pagination",
+        "operationId": "findAllDecks",
         "parameters": [
           {
             "name": "page",
@@ -183,11 +130,96 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "Decks successfully retrieved",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PageResponseUserWordResponse"
+                  "$ref": "#/components/schemas/PageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters (page or size)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Deck"
+        ],
+        "summary": "Create a new deck",
+        "operationId": "createDeck",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeckRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Deck successfully created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data. Possible validation errors:\n- 201: title is required and must not be blank\n- 202: language is required and must not be blank",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "example": {
+                  "validationErrors": [
+                    "201"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No permission to create decks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
                 }
               }
             }
@@ -195,16 +227,569 @@
         }
       }
     },
-    "/auth/activate-account": {
+    "/deck/permissions": {
+      "post": {
+        "tags": [
+          "Deck"
+        ],
+        "summary": "Add a user permission for a deck",
+        "operationId": "addUserPermission",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeckUserPermissionRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Permission successfully added",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data. Possible validation errors:\n- 801: deckId is required\n- 802: userId is required\n- 803: role is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "example": {
+                  "validationErrors": [
+                    "801",
+                    "802"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No permission to add permissions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Deck or user not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chapter": {
       "get": {
         "tags": [
-          "authentication"
+          "Chapter"
         ],
-        "operationId": "confirm",
+        "summary": "Find all chapters with pagination",
+        "operationId": "findAllChapters",
         "parameters": [
           {
-            "name": "token",
+            "name": "page",
             "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chapters successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters (page or size)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Chapter"
+        ],
+        "summary": "Create a new chapter",
+        "operationId": "createChapter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChapterRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Chapter successfully created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data. Possible validation errors:\n- 101: title is required and must not be blank\n- 102: orderIndex is required\n- 103: deckId is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "example": {
+                  "validationErrors": [
+                    "101",
+                    "103"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No permission to create chapters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chapter/word": {
+      "post": {
+        "tags": [
+          "Chapter"
+        ],
+        "summary": "Add a word to a chapter",
+        "operationId": "addWordToChapter",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChapterWordRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Word successfully added to chapter",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data. Possible validation errors:\n- 701: chapterId is required\n- 702: wordId is required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                },
+                "example": {
+                  "validationErrors": [
+                    "701"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "No permission to add words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Chapter or word not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word/{word-id}": {
+      "get": {
+        "tags": [
+          "Word"
+        ],
+        "summary": "Get a word by ID",
+        "operationId": "getById",
+        "parameters": [
+          {
+            "name": "word-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Word successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Word not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word/deck/{deck-id}": {
+      "get": {
+        "tags": [
+          "Word"
+        ],
+        "summary": "Find all words of a deck with pagination",
+        "operationId": "findAllWordsByDeck",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Words successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters (page, size or deck-id)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Deck not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/translation/word/{word-id}": {
+      "get": {
+        "tags": [
+          "WordTranslation"
+        ],
+        "summary": "Get all translations for a specific word",
+        "operationId": "getAllTranslationsByWordId",
+        "parameters": [
+          {
+            "name": "word-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Translations successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid word ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Word not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deck/{deck-id}": {
+      "get": {
+        "tags": [
+          "Deck"
+        ],
+        "summary": "Get a deck by ID",
+        "operationId": "getById_1",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deck successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeckResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Deck not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deck/user/{user-id}": {
+      "get": {
+        "tags": [
+          "Deck"
+        ],
+        "summary": "Find all decks of a specific user",
+        "operationId": "findDecksByUser",
+        "parameters": [
+          {
+            "name": "user-id",
+            "in": "path",
             "required": true,
             "schema": {
               "type": "string"
@@ -213,7 +798,322 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "Decks successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid user ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deck/user/{user-id}/permissions": {
+      "get": {
+        "tags": [
+          "Deck"
+        ],
+        "summary": "Find all decks for which a specific user has permissions",
+        "operationId": "findDecksWithUserPermission",
+        "parameters": [
+          {
+            "name": "user-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Decks successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid user ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "User not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deck/shared": {
+      "get": {
+        "tags": [
+          "Deck"
+        ],
+        "summary": "Find all shared decks",
+        "operationId": "findSharedDecks",
+        "responses": {
+          "200": {
+            "description": "Shared decks successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deck/my-permissions": {
+      "get": {
+        "tags": [
+          "Deck"
+        ],
+        "summary": "Find all decks for which the currently authenticated user has permissions",
+        "operationId": "findMyDecksWithPermission",
+        "responses": {
+          "200": {
+            "description": "Decks successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deck/my-decks": {
+      "get": {
+        "tags": [
+          "Deck"
+        ],
+        "summary": "Find all decks of the currently authenticated user",
+        "operationId": "findMyDecks",
+        "responses": {
+          "200": {
+            "description": "Decks successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chapter/{chapter-id}": {
+      "get": {
+        "tags": [
+          "Chapter"
+        ],
+        "summary": "Get a chapter by ID",
+        "operationId": "getById_2",
+        "parameters": [
+          {
+            "name": "chapter-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chapter successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChapterResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Chapter not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chapter/deck/{deck-id}": {
+      "get": {
+        "tags": [
+          "Chapter"
+        ],
+        "summary": "Find all chapters of a specific deck",
+        "operationId": "findChaptersByDeck",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Chapters successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid deck ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Deck not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -221,95 +1121,169 @@
   },
   "components": {
     "schemas": {
-      "UserWordRequest": {
+      "WordRequestDto": {
         "type": "object",
         "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int64"
-          },
           "baseForm": {
             "type": "string",
             "minLength": 1
           },
           "scriptForm": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "transliteration": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "partOfSpeech": {
             "type": "string"
           },
           "notes": {
             "type": "string"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "context": {
+            "type": "string"
+          },
+          "deckId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "chapterId": {
+            "type": "integer",
+            "format": "int64"
           }
         },
         "required": [
           "baseForm",
-          "scriptForm",
-          "transliteration"
+          "deckId",
+          "translations"
         ]
       },
-      "RegistrationRequest": {
+      "ExceptionResponse": {
         "type": "object",
         "properties": {
-          "firstName": {
-            "type": "string",
-            "minLength": 1
+          "businessErrorCode": {
+            "type": "integer",
+            "format": "int32"
           },
-          "lastName": {
-            "type": "string",
-            "minLength": 1
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "minLength": 1
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 2147483647,
-            "minLength": 8
-          }
-        },
-        "required": [
-          "email",
-          "firstName",
-          "lastName",
-          "password"
-        ]
-      },
-      "AuthenticationRequest": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "minLength": 1
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 2147483647,
-            "minLength": 8
-          }
-        },
-        "required": [
-          "email",
-          "password"
-        ]
-      },
-      "AuthenticationResponse": {
-        "type": "object",
-        "properties": {
-          "token": {
+          "businessErrorDescription": {
             "type": "string"
+          },
+          "error": {
+            "type": "string"
+          },
+          "validationErrors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "uniqueItems": true
+          },
+          "errors": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },
-      "UserWordResponse": {
+      "DeckRequestDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isShared": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "language",
+          "title"
+        ]
+      },
+      "DeckUserPermissionRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deckId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deckId",
+          "role",
+          "userId"
+        ]
+      },
+      "ChapterRequestDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "orderIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "deckId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "deckId",
+          "orderIndex",
+          "title"
+        ]
+      },
+      "ChapterWordRequestDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "chapterId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "wordId": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "chapterId",
+          "wordId"
+        ]
+      },
+      "WordResponseDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -330,17 +1304,19 @@
           },
           "notes": {
             "type": "string"
+          },
+          "deckId": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
-      "PageResponseUserWordResponse": {
+      "PageResponse": {
         "type": "object",
         "properties": {
           "content": {
             "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UserWordResponse"
-            }
+            "items": {}
           },
           "pageNumber": {
             "type": "integer",
@@ -363,6 +1339,66 @@
           },
           "last": {
             "type": "boolean"
+          }
+        }
+      },
+      "DeckResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          },
+          "isShared": {
+            "type": "boolean"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastModifiedDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ChapterResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deckId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "orderIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastModifiedDate": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       }
