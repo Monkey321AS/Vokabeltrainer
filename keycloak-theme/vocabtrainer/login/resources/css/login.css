@@ -1,0 +1,255 @@
+/* Vocabtrainer Custom Keycloak Theme */
+
+/* Globaler Body-Hintergrund */
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+}
+
+/* Container für die Login-Box */
+.pf-v5-c-login__container,
+.pf-c-login__container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+/* Haupt Login-Box */
+.pf-v5-c-login__main,
+.pf-c-login__main {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    padding: 3rem;
+    max-width: 450px;
+    width: 100%;
+}
+
+/* Header - Logo-Bereich */
+.pf-v5-c-login__header,
+.pf-c-login__header {
+    background: transparent;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+#kc-header-wrapper {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: white;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+/* Login-Formular Header */
+.pf-v5-c-login__main-header,
+.pf-c-login__main-header {
+    margin-bottom: 2rem;
+}
+
+.pf-v5-c-login__main-header-desc,
+.pf-c-login__main-header-desc {
+    color: #666;
+    font-size: 1rem;
+}
+
+/* Form-Container */
+.pf-v5-c-login__main-body,
+.pf-c-login__main-body {
+    padding: 0;
+}
+
+/* Form-Gruppen */
+.pf-v5-c-form__group,
+.pf-c-form__group {
+    margin-bottom: 1.5rem;
+}
+
+/* Labels */
+.pf-v5-c-form__label,
+.pf-c-form__label {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.pf-v5-c-form__label-text,
+.pf-c-form__label-text {
+    font-weight: 500;
+    color: #333;
+}
+
+/* Input-Felder */
+.pf-v5-c-form-control,
+.pf-c-form-control,
+input[type="text"],
+input[type="password"],
+input[type="email"] {
+    border: 2px solid #e0e0e0 !important;
+    border-radius: 8px !important;
+    padding: 0.75rem 1rem !important;
+    font-size: 1rem !important;
+    transition: all 0.3s ease !important;
+    width: 100% !important;
+    background-color: white !important;
+}
+
+.pf-v5-c-form-control:focus,
+.pf-c-form-control:focus,
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus {
+    border-color: #667eea !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1) !important;
+}
+
+/* Login Button */
+.pf-v5-c-button.pf-m-primary,
+.pf-c-button.pf-m-primary,
+button[type="submit"],
+input[type="submit"] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 0.875rem 2rem !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease !important;
+    width: 100% !important;
+    margin-top: 1rem !important;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3) !important;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+.pf-c-button.pf-m-primary:hover,
+button[type="submit"]:hover,
+input[type="submit"]:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4) !important;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.pf-v5-c-button.pf-m-primary:active,
+.pf-c-button.pf-m-primary:active,
+button[type="submit"]:active,
+input[type="submit"]:active {
+    transform: translateY(0) !important;
+}
+
+/* Form-Aktionen Container */
+.pf-v5-c-login__main-footer,
+.pf-c-login__main-footer {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* Links */
+.pf-v5-c-login__main-footer-links,
+.pf-c-login__main-footer-links,
+a {
+    color: #667eea;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.pf-v5-c-login__main-footer-links a:hover,
+.pf-c-login__main-footer-links a:hover,
+a:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+/* Checkbox "Remember me" */
+.pf-v5-c-check,
+.pf-c-check {
+    margin: 1rem 0;
+}
+
+.pf-v5-c-check__label,
+.pf-c-check__label {
+    color: #666;
+    font-weight: 400;
+}
+
+/* Alerts/Fehlermeldungen */
+.pf-v5-c-alert.pf-m-danger,
+.pf-c-alert.pf-m-danger {
+    background-color: #fee;
+    border: 1px solid #fcc;
+    border-radius: 8px;
+    color: #c33;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.pf-v5-c-alert.pf-m-success,
+.pf-c-alert.pf-m-success {
+    background-color: #efe;
+    border: 1px solid #cfc;
+    border-radius: 8px;
+    color: #3c3;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.pf-v5-c-alert.pf-m-warning,
+.pf-c-alert.pf-m-warning {
+    background-color: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 8px;
+    color: #856404;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Footer */
+.pf-v5-c-login__footer,
+.pf-c-login__footer {
+    margin-top: 1.5rem;
+    text-align: center;
+    color: white;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .pf-v5-c-login__main,
+    .pf-c-login__main {
+        margin: 1rem;
+        padding: 2rem;
+    }
+
+    #kc-header-wrapper {
+        font-size: 1.5rem;
+    }
+}
+
+/* Password Toggle Button */
+.pf-v5-c-button.pf-m-control,
+.pf-c-button.pf-m-control {
+    background: transparent !important;
+    border: none !important;
+    color: #666 !important;
+}
+
+/* Zusätzliche Anpassungen für bessere Darstellung */
+#kc-form {
+    width: 100%;
+}
+
+#kc-form-wrapper {
+    width: 100%;
+}
+
+/* Title Styling */
+.pf-v5-c-title,
+.pf-c-title {
+    color: #333;
+    margin-bottom: 0.5rem;
+}

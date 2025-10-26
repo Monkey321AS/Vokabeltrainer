@@ -6,9 +6,9 @@ Content-Type: application/x-www-form-urlencoded
 
 grant_type = password &
 client_id = vocab-trainer-client &
-client_secret = JaivojaYmt1maZGU1KpV4bI8CchMwOAU &
+client_secret = sBrIpq5JbRVPuarFXEbir11dV4hpe1Ht &
 username = testuser &
-password = testpassword
+password = test123
 
 > {%
     client.global.set("auth_token", response.body.access_token);

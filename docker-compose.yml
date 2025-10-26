@@ -35,6 +35,8 @@ services:
     networks:
       - spring
     restart: unless-stopped
+    volumes:
+      - ./keycloak-theme/vocabtrainer:/opt/keycloak/themes/vocabtrainer
 
 networks:
   spring:
