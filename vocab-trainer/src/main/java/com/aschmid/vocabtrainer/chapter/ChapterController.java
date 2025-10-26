@@ -4,6 +4,13 @@ import com.aschmid.vocabtrainer.chapter.dto.ChapterRequestDto;
 import com.aschmid.vocabtrainer.chapter.dto.ChapterResponseDto;
 import com.aschmid.vocabtrainer.chapter.word.dto.ChapterWordRequestDto;
 import com.aschmid.vocabtrainer.common.PageResponse;
+import com.aschmid.vocabtrainer.exceptionHandler.ExceptionResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,16 +27,53 @@ public class ChapterController {
 
   private final ChapterService service;
 
+  @Operation(summary = "Create a new chapter")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Chapter successfully created",
+          content = @Content(schema = @Schema(implementation = Long.class))),
+      @ApiResponse(responseCode = "400", description = """
+          Invalid input data. Possible validation errors:
+          - 101: title is required and must not be blank
+          - 102: orderIndex is required
+          - 103: deckId is required""",
+          content = @Content(
+              schema = @Schema(implementation = ExceptionResponse.class),
+              examples = @ExampleObject(value = "{\"validationErrors\": [\"101\", \"103\"]}"))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403", description = "No permission to create chapters",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
   @PostMapping
   public ResponseEntity<Long> createChapter(@Valid @RequestBody ChapterRequestDto request) {
     return ResponseEntity.ok(service.save(request));
   }
 
+  @Operation(summary = "Get a chapter by ID")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Chapter successfully retrieved",
+          content = @Content(schema = @Schema(implementation = ChapterResponseDto.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid ID",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Chapter not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
   @GetMapping("{chapter-id}")
   public ResponseEntity<ChapterResponseDto> getById(@PathVariable("chapter-id") Long id) {
     return ResponseEntity.ok(service.getById(id));
   }
 
+  @Operation(summary = "Find all chapters with pagination")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Chapters successfully retrieved",
+          content = @Content(schema = @Schema(implementation = PageResponse.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid parameters (page or size)",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
   @GetMapping
   public ResponseEntity<PageResponse<ChapterResponseDto>> findAllChapters(
       @RequestParam(name = "page", defaultValue = "0", required = false) int page,
@@ -37,14 +81,42 @@ public class ChapterController {
     return ResponseEntity.ok(service.findAllChapters(page, size));
   }
 
+  @Operation(summary = "Find all chapters of a specific deck")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Chapters successfully retrieved",
+          content = @Content(schema = @Schema(implementation = List.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid deck ID",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Deck not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
   @GetMapping("/deck/{deck-id}")
   public ResponseEntity<List<ChapterResponseDto>> findChaptersByDeck(@PathVariable("deck-id") Long deckId) {
     return ResponseEntity.ok(service.findChaptersByDeck(deckId));
   }
 
+  @Operation(summary = "Add a word to a chapter")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Word successfully added to chapter",
+          content = @Content(schema = @Schema(implementation = Long.class))),
+      @ApiResponse(responseCode = "400", description = """
+          Invalid input data. Possible validation errors:
+          - 701: chapterId is required
+          - 702: wordId is required""",
+          content = @Content(
+              schema = @Schema(implementation = ExceptionResponse.class),
+              examples = @ExampleObject(value = "{\"validationErrors\": [\"701\"]}"))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403", description = "No permission to add words",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Chapter or word not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
   @PostMapping("/word")
   public ResponseEntity<Long> addWordToChapter(@Valid @RequestBody ChapterWordRequestDto request) {
     return ResponseEntity.ok(service.addWord(request));
   }
 }
-
