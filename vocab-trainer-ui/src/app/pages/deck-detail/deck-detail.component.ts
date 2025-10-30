@@ -8,8 +8,23 @@ import {lastValueFrom} from 'rxjs';
 import {getById1} from '../../services/fn/deck/get-by-id-1';
 import {findChaptersByDeck} from '../../services/fn/chapter/find-chapters-by-deck';
 import {findUnassignedWordsByDeck} from '../../services/fn/word/find-unassigned-words-by-deck';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
+import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {createChapter} from '../../services/fn/chapter/create-chapter';
+import {createWord} from '../../services/fn/word/create-word';
+import {getAllTranslationsByWordId} from '../../services/fn/word-translation/get-all-translations-by-word-id';
+
+interface WordTranslationResponse {
+  id?: number;
+  translation?: string;
+  context?: string;
+  wordId?: number;
+  createdDate?: string;
+  lastModifiedDate?: string;
+}
+
+interface WordWithTranslations extends WordResponseDto {
+  translations?: string[];
+}
 
 @Component({
   selector: 'app-deck-detail',
@@ -21,7 +36,7 @@ import {createChapter} from '../../services/fn/chapter/create-chapter';
 export class DeckDetailComponent implements OnInit {
   deck = signal<DeckResponseDto | null>(null);
   chapters = signal<ChapterResponseDto[]>([]);
-  unassignedWords = signal<WordResponseDto[]>([]);
+  unassignedWords = signal<WordWithTranslations[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
   deckId: number | null = null;
@@ -30,6 +45,27 @@ export class DeckDetailComponent implements OnInit {
   chapterForm: FormGroup;
   savingChapter = signal(false);
   chapterError = signal<string | null>(null);
+
+  showWordForm = signal(false);
+  wordForm: FormGroup;
+  savingWord = signal(false);
+  wordError = signal<string | null>(null);
+
+  partOfSpeechOptions = [
+    {value: '', label: 'Select Part of Speech'},
+    {value: 'NOUN', label: 'Noun'},
+    {value: 'VERB', label: 'Verb'},
+    {value: 'ADJECTIVE', label: 'Adjective'},
+    {value: 'ADVERB', label: 'Adverb'},
+    {value: 'PRONOUN', label: 'Pronoun'},
+    {value: 'PREPOSITION', label: 'Preposition'},
+    {value: 'CONJUNCTION', label: 'Conjunction'},
+    {value: 'INTERJECTION', label: 'Interjection'},
+    {value: 'ARTICLE', label: 'Article'},
+    {value: 'PARTICLE', label: 'Particle'},
+    {value: 'OTHER', label: 'Other'},
+    {value: 'STANDARD', label: 'Standard'}
+  ];
 
   constructor(
     private readonly http: HttpClient,
@@ -42,6 +78,20 @@ export class DeckDetailComponent implements OnInit {
       title: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(255)]],
       orderIndex: [1, [Validators.required, Validators.min(0)]]
     });
+
+    this.wordForm = this.fb.group({
+      baseForm: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(255)]],
+      scriptForm: ['', [Validators.maxLength(255)]],
+      transliteration: ['', [Validators.maxLength(255)]],
+      partOfSpeech: [''],
+      context: ['', [Validators.maxLength(500)]],
+      notes: ['', [Validators.maxLength(1000)]],
+      translations: this.fb.array([this.createTranslationControl()])
+    });
+  }
+
+  get translations(): FormArray {
+    return this.wordForm.get('translations') as FormArray;
   }
 
   ngOnInit() {
@@ -76,7 +126,37 @@ export class DeckDetailComponent implements OnInit {
 
       this.deck.set(deckResponse.body);
       this.chapters.set((chaptersResponse.body as any) || []);
-      this.unassignedWords.set(Array.isArray((unassignedWordsResponse.body as any)) ? (unassignedWordsResponse.body as any) : []);
+
+      const words = Array.isArray((unassignedWordsResponse.body as any)) ? (unassignedWordsResponse.body as any) : [];
+
+      // Load translations for each word
+      const wordsWithTranslations = await Promise.all(
+        words.map(async (word: WordResponseDto) => {
+          if (word.id) {
+            try {
+              const translationsResponse = await lastValueFrom(
+                getAllTranslationsByWordId(this.http, this.apiConfig.rootUrl, {'word-id': word.id})
+              );
+              // Extract translation strings from response objects
+              const translationObjects = Array.isArray(translationsResponse.body) ? translationsResponse.body as WordTranslationResponse[] : [];
+              const translationStrings = translationObjects
+                .map(t => t.translation)
+                .filter((t): t is string => !!t);
+
+              return {
+                ...word,
+                translations: translationStrings
+              };
+            } catch (err) {
+              console.error(`Error loading translations for word ${word.id}:`, err);
+              return {...word, translations: []};
+            }
+          }
+          return {...word, translations: []};
+        })
+      );
+
+      this.unassignedWords.set(wordsWithTranslations);
 
     } catch (err: any) {
       console.error('Error loading deck details:', err);
@@ -196,8 +276,107 @@ export class DeckDetailComponent implements OnInit {
 
   addWord() {
     if (this.deckId) {
-      // TODO: Navigate to create word page or open modal
-      console.log('Add word to deck:', this.deckId);
+      this.wordForm.reset({
+        baseForm: '',
+        scriptForm: '',
+        transliteration: '',
+        partOfSpeech: '',
+        context: '',
+        notes: ''
+      });
+      // Reset translations array to have one empty field
+      this.translations.clear();
+      this.translations.push(this.createTranslationControl());
+      this.wordError.set(null);
+      this.showWordForm.set(true);
+    }
+  }
+
+  createTranslationControl(): FormControl {
+    return this.fb.control('', [Validators.required, Validators.minLength(1), Validators.maxLength(255)]);
+  }
+
+  addTranslation() {
+    this.translations.push(this.createTranslationControl());
+  }
+
+  removeTranslation(index: number) {
+    if (this.translations.length > 1) {
+      this.translations.removeAt(index);
+    }
+  }
+
+  closeWordForm() {
+    this.showWordForm.set(false);
+    this.wordError.set(null);
+    this.wordForm.reset();
+    this.translations.clear();
+    this.translations.push(this.createTranslationControl());
+  }
+
+  async saveWord() {
+    if (this.wordForm.invalid || !this.deckId) {
+      // Mark all fields as touched to show validation errors
+      for (const key of Object.keys(this.wordForm.controls)) {
+        this.wordForm.get(key)?.markAsTouched();
+      }
+      for (const control of this.translations.controls) {
+        control.markAsTouched();
+      }
+      return;
+    }
+
+    try {
+      this.savingWord.set(true);
+      this.wordError.set(null);
+
+      // Filter out empty translations and trim them
+      const translationsArray = this.translations.value
+        .map((t: string) => t.trim())
+        .filter((t: string) => t.length > 0);
+
+      if (translationsArray.length === 0) {
+        this.wordError.set('At least one translation is required');
+        this.savingWord.set(false);
+        return;
+      }
+
+      const wordData = {
+        baseForm: this.wordForm.value.baseForm.trim(),
+        scriptForm: this.wordForm.value.scriptForm?.trim() || undefined,
+        transliteration: this.wordForm.value.transliteration?.trim() || undefined,
+        partOfSpeech: this.wordForm.value.partOfSpeech || undefined,
+        context: this.wordForm.value.context?.trim() || undefined,
+        notes: this.wordForm.value.notes?.trim() || undefined,
+        translations: translationsArray,
+        deckId: this.deckId
+      };
+
+      await lastValueFrom(
+        createWord(this.http, this.apiConfig.rootUrl, {
+          body: wordData
+        })
+      );
+
+      // Reload unassigned words after successful creation
+      await this.loadDeckDetails();
+
+      // Close form and reset
+      this.closeWordForm();
+
+    } catch (err: any) {
+      console.error('Error creating word:', err);
+
+      // Handle specific error messages from backend
+      if (err.error?.error) {
+        this.wordError.set(err.error.error);
+      } else if (err.error?.message) {
+        this.wordError.set(err.error.message);
+      } else {
+        this.wordError.set('Word could not be created. Please try again.');
+      }
+    } finally {
+      this.savingWord.set(false);
     }
   }
 
