@@ -3,6 +3,7 @@
 
 export interface DeckResponseDto {
   createdBy?: string;
+  createdByUsername?: string;
   createdDate?: string;
   description?: string;
   id?: number;

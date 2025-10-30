@@ -2,10 +2,15 @@ package com.aschmid.vocabtrainer.deck.dto;
 
 import com.aschmid.vocabtrainer.common.LanguageCode;
 import com.aschmid.vocabtrainer.deck.Deck;
+import com.aschmid.vocabtrainer.user.UserService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class DeckMapper {
+
+  private final UserService userService;
 
   public Deck toDeck(DeckRequestDto request) {
     return Deck.builder()
@@ -36,6 +41,12 @@ public class DeckMapper {
   }
 
   public DeckResponseDto toDeckResponse(Deck deck) {
+    String createdByUsername = null;
+    if (deck.getCreatedBy() != null) {
+      // Try to get username - will only work for current user
+      createdByUsername = userService.getUsernameById(deck.getCreatedBy());
+    }
+
     return DeckResponseDto.builder()
         .id(deck.getId())
         .title(deck.getTitle())
@@ -43,6 +54,7 @@ public class DeckMapper {
         .language(deck.getLanguage() != null ? deck.getLanguage().getCode() : null)
         .isShared(deck.getIsShared())
         .createdBy(deck.getCreatedBy())
+        .createdByUsername(createdByUsername)
         .createdDate(deck.getCreatedDate())
         .lastModifiedDate(deck.getLastModifiedDate())
         .build();

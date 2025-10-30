@@ -15,7 +15,8 @@ public class DeckResponseDto {
   private String description;
   private String language;
   private Boolean isShared;
-  private String createdBy;
+  private String createdBy;  // User ID (UUID)
+  private String createdByUsername;  // Username for display (not stored in DB)
   private LocalDateTime createdDate;
   private LocalDateTime lastModifiedDate;
 }

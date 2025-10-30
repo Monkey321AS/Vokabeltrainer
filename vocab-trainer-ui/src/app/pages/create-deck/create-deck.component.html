@@ -1,0 +1,133 @@
+<div class="create-deck-container">
+  <!-- Header -->
+  <header class="create-deck-header">
+    <div class="header-content">
+      <button (click)="cancel()" class="btn-back">
+        <i class="fas fa-arrow-left"></i>
+        Back
+      </button>
+      <h1 class="page-title">Create New Deck</h1>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="create-deck-main">
+    <div class="form-container">
+      <form (ngSubmit)="onSubmit()" class="deck-form">
+        <!-- Title -->
+        <div class="form-group">
+          <label class="form-label" for="title">
+            <i class="fas fa-heading"></i>
+            Title *
+          </label>
+          <input
+            (ngModelChange)="title.set($event)"
+            [ngModel]="title()"
+            class="form-control"
+            id="title"
+            maxlength="100"
+            name="title"
+            placeholder="e.g. English Basic Vocabulary"
+            required
+            type="text"
+          />
+          <small class="form-text">A descriptive name for your deck</small>
+        </div>
+
+        <!-- Language -->
+        <div class="form-group">
+          <label class="form-label" for="language">
+            <i class="fas fa-language"></i>
+            Language *
+          </label>
+          <select
+            (ngModelChange)="language.set($event)"
+            [ngModel]="language()"
+            class="form-control"
+            id="language"
+            name="language"
+            required
+          >
+            <option value="">Select language...</option>
+            @for (lang of popularLanguages; track lang.code) {
+              <option [value]="lang.code">{{ lang.name }}</option>
+            }
+          </select>
+          <small class="form-text">The language you want to learn</small>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+          <label class="form-label" for="description">
+            <i class="fas fa-align-left"></i>
+            Description
+          </label>
+          <textarea
+            (ngModelChange)="description.set($event)"
+            [ngModel]="description()"
+            class="form-control"
+            id="description"
+            maxlength="500"
+            name="description"
+            placeholder="A short description for your deck (optional)"
+            rows="4"
+          ></textarea>
+          <small class="form-text">Optional: Add more details</small>
+        </div>
+
+        <!-- Share Option -->
+        <div class="form-group">
+          <div class="checkbox-wrapper">
+            <input
+              (ngModelChange)="isShared.set($event)"
+              [ngModel]="isShared()"
+              class="form-checkbox"
+              id="isShared"
+              name="isShared"
+              type="checkbox"
+            />
+            <label class="checkbox-label" for="isShared">
+              <i class="fas fa-users"></i>
+              Share deck with others
+            </label>
+          </div>
+          <small class="form-text">Other users can see and use this deck</small>
+        </div>
+
+        <!-- Error Message -->
+        @if (error()) {
+          <div class="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            {{ error() }}
+          </div>
+        }
+
+        <!-- Action Buttons -->
+        <div class="form-actions">
+          <button
+            (click)="cancel()"
+            [disabled]="loading()"
+            class="btn-secondary"
+            type="button"
+          >
+            <i class="fas fa-times"></i>
+            Cancel
+          </button>
+          <button
+            [disabled]="loading()"
+            class="btn-primary"
+            type="submit"
+          >
+            @if (loading()) {
+              <span class="spinner-small"></span>
+              Creating...
+            } @else {
+              <i class="fas fa-check"></i>
+              Create Deck
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+</div>

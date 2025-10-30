@@ -34,6 +34,12 @@ export class KeycloakService {
     if (authenticated) {
       this._profile = (await this.keycloak?.loadUserProfile()) as UserProfile;
       this._profile.token = this.keycloak?.token;
+
+      // Extract user ID from token (sub claim)
+      const tokenParsed = this.keycloak?.tokenParsed;
+      if (tokenParsed && tokenParsed['sub']) {
+        this._profile.id = tokenParsed['sub'] as string;
+      }
     }
   }
 

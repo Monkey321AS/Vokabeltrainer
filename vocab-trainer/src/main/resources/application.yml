@@ -13,3 +13,7 @@ springdoc:
 
 server:
   port: 8088
+
+application:
+  cors:
+    allowed-origins: http://localhost:4200

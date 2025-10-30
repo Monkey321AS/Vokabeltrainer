@@ -1364,6 +1364,9 @@
           "createdBy": {
             "type": "string"
           },
+          "createdByUsername": {
+            "type": "string"
+          },
           "createdDate": {
             "type": "string",
             "format": "date-time"
