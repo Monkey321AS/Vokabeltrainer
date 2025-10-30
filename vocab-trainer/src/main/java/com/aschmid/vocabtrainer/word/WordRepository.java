@@ -17,4 +17,15 @@ public interface WordRepository extends JpaRepository<Word, Long> {
   List<Word> findByDeckIdOrderByCreatedDateDesc(Long deckId);
 
   List<Word> findByBaseFormContainingIgnoreCaseAndDeckId(String baseForm, Long deckId);
+
+  @Query("""
+      SELECT w FROM Word w 
+      WHERE w.deck.id = :deckId 
+      AND NOT EXISTS (
+        SELECT 1 FROM ChapterWord cw 
+        WHERE cw.word.id = w.id
+      )
+      ORDER BY w.createdDate DESC
+      """)
+  List<Word> findUnassignedWordsByDeckId(Long deckId);
 }

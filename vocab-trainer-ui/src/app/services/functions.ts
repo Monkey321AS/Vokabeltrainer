@@ -7,6 +7,8 @@ export type { GetById$Params } from './fn/word/get-by-id';
 export { getById } from './fn/word/get-by-id';
 export type { FindAllWordsByDeck$Params } from './fn/word/find-all-words-by-deck';
 export { findAllWordsByDeck } from './fn/word/find-all-words-by-deck';
+export type { FindUnassignedWordsByDeck$Params } from './fn/word/find-unassigned-words-by-deck';
+export { findUnassignedWordsByDeck } from './fn/word/find-unassigned-words-by-deck';
 export type { FindAllDecks$Params } from './fn/deck/find-all-decks';
 export { findAllDecks } from './fn/deck/find-all-decks';
 export type { CreateDeck$Params } from './fn/deck/create-deck';

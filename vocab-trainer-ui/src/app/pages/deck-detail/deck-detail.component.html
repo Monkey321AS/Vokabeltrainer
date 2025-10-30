@@ -1,0 +1,97 @@
+<div class="deck-detail-container">
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading">
+    <div class="spinner"></div>
+    <p>Loading deck...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error()" class="error-message">
+    <p>{{ error() }}</p>
+    <button (click)="goBack()" class="btn-secondary">Back to Dashboard</button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading() && !error() && deck()" class="deck-content">
+    <!-- Header with Title and Settings -->
+    <div class="deck-header">
+      <button (click)="goBack()" class="btn-back">
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <div class="deck-info">
+        <h1>{{ deck()?.title }}</h1>
+        <p *ngIf="deck()?.description" class="deck-description">{{ deck()?.description }}</p>
+      </div>
+      <button (click)="openSettings()" class="btn-settings" title="Deck Settings">
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Chapters Section -->
+    <div class="chapters-section">
+      <div class="section-header">
+        <h2>Chapters</h2>
+        <button (click)="addChapter()" class="btn-add" title="Add Chapter">
+          <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+      <div *ngIf="chapters().length === 0" class="empty-state">
+        <p>No chapters yet. Create your first chapter!</p>
+      </div>
+      <div class="chapters-grid">
+        <div
+          (click)="openChapter(chapter.id)"
+          *ngFor="let chapter of chapters()"
+          class="chapter-card">
+          <div class="chapter-header">
+            <h3>{{ chapter.title }}</h3>
+            <span class="chapter-order">{{ chapter.orderIndex }}</span>
+          </div>
+          <div class="chapter-footer">
+            <span class="chapter-date">
+              Created: {{ chapter.createdDate | date: 'short' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unassigned Words Section -->
+    <div class="words-section">
+      <div class="section-header">
+        <h2>Unassigned Vocabulary</h2>
+        <button (click)="addWord()" class="btn-add" title="Add Word">
+          <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+      <div *ngIf="unassignedWords().length === 0" class="empty-state">
+        <p>All words are assigned to chapters or no words exist yet.</p>
+      </div>
+      <div class="words-list">
+        <div
+          *ngFor="let word of unassignedWords()"
+          class="word-item">
+          <div class="word-main">
+            <span class="word-base">{{ word.baseForm }}</span>
+            <span *ngIf="word.scriptForm" class="word-script">{{ word.scriptForm }}</span>
+          </div>
+          <div class="word-details">
+            <span *ngIf="word.partOfSpeech" class="word-pos">{{ word.partOfSpeech }}</span>
+            <span *ngIf="word.transliteration" class="word-transliteration">{{ word.transliteration }}</span>
+          </div>
+          <p *ngIf="word.notes" class="word-notes">{{ word.notes }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

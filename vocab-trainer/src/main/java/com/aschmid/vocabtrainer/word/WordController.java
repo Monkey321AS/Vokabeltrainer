@@ -81,4 +81,21 @@ public class WordController {
       @RequestParam(name = "size", defaultValue = "10", required = false) int size) {
     return ResponseEntity.ok(service.findAllWordsByDeck(page, size, deckId));
   }
+
+  @Operation(summary = "Find all words of a deck that are not assigned to any chapter")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Unassigned words successfully retrieved",
+          content = @Content(schema = @Schema(implementation = WordResponseDto.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid deck-id",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Deck not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @GetMapping("/deck/{deck-id}/unassigned")
+  public ResponseEntity<java.util.List<WordResponseDto>> findUnassignedWordsByDeck(
+      @PathVariable("deck-id") Long deckId) {
+    return ResponseEntity.ok(service.findUnassignedWordsByDeck(deckId));
+  }
 }

@@ -196,4 +196,11 @@ public class WordService {
 
     return syncNeeded;
   }
+
+  public List<WordResponseDto> findUnassignedWordsByDeck(Long deckId) {
+    List<Word> unassignedWords = wordRepository.findUnassignedWordsByDeckId(deckId);
+    return unassignedWords.stream()
+        .map(wordMapper::toWordResponse)
+        .toList();
+  }
 }

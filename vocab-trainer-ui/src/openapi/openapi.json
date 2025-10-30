@@ -655,6 +655,68 @@
         }
       }
     },
+    "/word/deck/{deck-id}/unassigned": {
+      "get": {
+        "tags": [
+          "Word"
+        ],
+        "summary": "Find all words of a deck that are not assigned to any chapter",
+        "operationId": "findUnassignedWordsByDeck",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unassigned words successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WordResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid deck-id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Deck not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/translation/word/{word-id}": {
       "get": {
         "tags": [
@@ -1316,7 +1378,8 @@
         "properties": {
           "content": {
             "type": "array",
-            "items": {}
+            "items": {
+            }
           },
           "pageNumber": {
             "type": "integer",
