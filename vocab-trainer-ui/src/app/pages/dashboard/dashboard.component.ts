@@ -5,6 +5,7 @@ import {DeckResponseDto} from '../../services/models';
 import {KeycloakService} from '../../services/keycloak/keycloak-service';
 import {HttpClient} from '@angular/common/http';
 import {ApiConfiguration} from '../../services/api-configuration';
+import {lastValueFrom} from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -20,7 +21,7 @@ export class DashboardComponent implements OnInit {
   userName = signal<string>('');
 
   // Language code mapping (ISO 639-3 to display name)
-  private languageNames: { [key: string]: string } = {
+  private readonly languageNames: { [key: string]: string } = {
     'eng': 'English',
     'deu': 'German',
     'spa': 'Spanish',
@@ -51,16 +52,16 @@ export class DashboardComponent implements OnInit {
   };
 
   constructor(
-    private http: HttpClient,
-    private apiConfig: ApiConfiguration,
-    private router: Router,
-    private keycloakService: KeycloakService
+    private readonly http: HttpClient,
+    private readonly apiConfig: ApiConfiguration,
+    private readonly router: Router,
+    private readonly keycloakService: KeycloakService
   ) {
   }
 
-  async ngOnInit() {
+  ngOnInit() {
     this.loadUserInfo();
-    await this.loadDecks();
+    this.loadDecks();
   }
 
   loadUserInfo() {
@@ -75,9 +76,11 @@ export class DashboardComponent implements OnInit {
       this.loading.set(true);
       this.error.set(null);
 
-      const decks = await this.http.get<DeckResponseDto[]>(
-        `${this.apiConfig.rootUrl}/deck/my-decks`
-      ).toPromise();
+      const decks = await lastValueFrom(
+        this.http.get<DeckResponseDto[]>(
+          `${this.apiConfig.rootUrl}/deck/my-decks`
+        )
+      );
 
       this.decks.set(decks || []);
     } catch (err: any) {
