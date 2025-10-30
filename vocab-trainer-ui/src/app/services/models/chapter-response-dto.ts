@@ -8,4 +8,5 @@ export interface ChapterResponseDto {
   lastModifiedDate?: string;
   orderIndex?: number;
   title?: string;
+  wordCount?: number;
 }

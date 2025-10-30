@@ -1,6 +1,7 @@
 package com.aschmid.vocabtrainer.chapter.dto;
 
 import com.aschmid.vocabtrainer.chapter.Chapter;
+import com.aschmid.vocabtrainer.chapter.word.ChapterWordRepository;
 import com.aschmid.vocabtrainer.deck.Deck;
 import com.aschmid.vocabtrainer.deck.DeckRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Service;
 public class ChapterMapper {
 
   private final DeckRepository deckRepository;
+  private final ChapterWordRepository chapterWordRepository;
 
   public Chapter toChapter(ChapterRequestDto request) {
     Chapter.ChapterBuilder builder = Chapter.builder()
@@ -27,11 +29,17 @@ public class ChapterMapper {
   }
 
   public ChapterResponseDto toChapterResponse(Chapter chapter) {
+    int wordCount = 0;
+    if (chapter.getId() != null) {
+      wordCount = chapterWordRepository.findByChapterId(chapter.getId()).size();
+    }
+
     return ChapterResponseDto.builder()
         .id(chapter.getId())
         .deckId(chapter.getDeck() != null ? chapter.getDeck().getId() : null)
         .title(chapter.getTitle())
         .orderIndex(chapter.getOrderIndex())
+        .wordCount(wordCount)
         .createdDate(chapter.getCreatedDate())
         .lastModifiedDate(chapter.getLastModifiedDate())
         .build();

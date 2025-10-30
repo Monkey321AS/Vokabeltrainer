@@ -5,6 +5,7 @@ import com.aschmid.vocabtrainer.chapter.dto.ChapterResponseDto;
 import com.aschmid.vocabtrainer.chapter.word.dto.ChapterWordRequestDto;
 import com.aschmid.vocabtrainer.common.PageResponse;
 import com.aschmid.vocabtrainer.exceptionHandler.ExceptionResponse;
+import com.aschmid.vocabtrainer.word.dto.WordResponseDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -118,5 +119,21 @@ public class ChapterController {
   @PostMapping("/word")
   public ResponseEntity<Long> addWordToChapter(@Valid @RequestBody ChapterWordRequestDto request) {
     return ResponseEntity.ok(service.addWord(request));
+  }
+
+  @Operation(summary = "Get all words of a chapter")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Words successfully retrieved",
+          content = @Content(schema = @Schema(implementation = List.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid chapter ID",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Chapter not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @GetMapping("/{chapter-id}/words")
+  public ResponseEntity<List<WordResponseDto>> getWordsByChapter(@PathVariable("chapter-id") Long chapterId) {
+    return ResponseEntity.ok(service.getWordsByChapter(chapterId));
   }
 }

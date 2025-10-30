@@ -11,4 +11,5 @@ export interface DeckResponseDto {
   language?: string;
   lastModifiedDate?: string;
   title?: string;
+  version?: number;
 }

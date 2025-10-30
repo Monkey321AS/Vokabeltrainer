@@ -19,4 +19,5 @@ public class DeckResponseDto {
   private String createdByUsername;  // Username for display (not stored in DB)
   private LocalDateTime createdDate;
   private LocalDateTime lastModifiedDate;
+  private Long version;
 }

@@ -35,6 +35,8 @@ export type { AddWordToChapter$Params } from './fn/chapter/add-word-to-chapter';
 export { addWordToChapter } from './fn/chapter/add-word-to-chapter';
 export type { GetById2$Params } from './fn/chapter/get-by-id-2';
 export { getById2 } from './fn/chapter/get-by-id-2';
+export type { GetWordsByChapter$Params } from './fn/chapter/get-words-by-chapter';
+export { getWordsByChapter } from './fn/chapter/get-words-by-chapter';
 export type { FindChaptersByDeck$Params } from './fn/chapter/find-chapters-by-deck';
 export { findChaptersByDeck } from './fn/chapter/find-chapters-by-deck';
 export type { GetAllTranslationsByWordId$Params } from './fn/word-translation/get-all-translations-by-word-id';

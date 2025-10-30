@@ -285,18 +285,34 @@
         <p>No chapters yet. Create your first chapter!</p>
       </div>
       <div class="chapters-grid">
-        <div
-          (click)="openChapter(chapter.id)"
-          *ngFor="let chapter of chapters()"
-          class="chapter-card">
-          <div class="chapter-header">
-            <h3>{{ chapter.title }}</h3>
-            <span class="chapter-order">{{ chapter.orderIndex }}</span>
-          </div>
-          <div class="chapter-footer">
-            <span class="chapter-date">
-              Created: {{ chapter.createdDate | date: 'short' }}
-            </span>
+        <div *ngFor="let chapter of chapters(); let i = index">
+          <div
+            (cdkDropListDropped)="onWordDroppedOnChapter($event)"
+            [cdkDropListConnectedTo]="['words-list']"
+            [cdkDropListData]="chapter"
+            [cdkDropListEnterPredicate]="canDropWord"
+            [id]="'chapter-list-' + i"
+            cdkDropList
+            class="chapter-card">
+            <div (click)="openChapter(chapter.id)" class="chapter-content">
+              <div class="chapter-header">
+                <h3>{{ chapter.title }}</h3>
+                <span class="chapter-order">{{ chapter.orderIndex }}</span>
+              </div>
+              <div class="chapter-stats">
+                <span class="word-count">
+                  <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4 19h16M4 5h16M4 12h16"/>
+                  </svg>
+                  {{ chapter.wordCount || 0 }} {{ (chapter.wordCount === 1 ? 'word' : 'words') }}
+                </span>
+              </div>
+              <div class="chapter-footer">
+                <span class="chapter-date">
+                  Created: {{ chapter.createdDate | date: 'short' }}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -315,11 +331,20 @@
       <div *ngIf="unassignedWords().length === 0" class="empty-state">
         <p>All words are assigned to chapters or no words exist yet.</p>
       </div>
-      <div class="words-list">
+      <div
+        [cdkDropListConnectedTo]="getChapterDropListIds()"
+        [cdkDropListData]="unassignedWords()"
+        cdkDropList
+        class="words-list"
+        id="words-list">
         <div
           *ngFor="let word of unassignedWords()"
+          [cdkDragData]="word"
+          [cdkDragDisabled]="assigningWord()"
+          cdkDrag
           class="word-item-compact">
-          <span class="word-content">
+          <div *cdkDragPlaceholder class="word-drag-placeholder"></div>
+          <span (click)="openWord(word.id)" class="word-content">
             <span class="word-base">{{ word.baseForm }}</span>
             <span *ngIf="word.partOfSpeech" class="word-pos">{{ word.partOfSpeech }}</span>
             <span *ngIf="word.scriptForm" class="word-script">({{ word.scriptForm }})</span>
@@ -328,7 +353,91 @@
               {{ word.translations.join(', ') }}
             </span>
           </span>
+          <button
+            (click)="toggleContextMenu($event, word.id!)"
+            class="btn-context-menu"
+            title="More options">
+            <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="5" r="1.5"/>
+              <circle cx="12" cy="12" r="1.5"/>
+              <circle cx="12" cy="19" r="1.5"/>
+            </svg>
+          </button>
+
+          <!-- Context Menu -->
+          <div
+            (click)="$event.stopPropagation()"
+            *ngIf="activeContextMenu() === word.id"
+            class="context-menu">
+            <div (click)="editWord(word.id!)" class="context-menu-item">
+              <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              Edit Word
+            </div>
+            <div (click)="showChapterAssignment(word)" class="context-menu-item">
+              <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+              </svg>
+              Assign to Chapters
+            </div>
+          </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter Assignment Modal -->
+  <div (click)="closeChapterModal()" *ngIf="showChapterModal()" class="modal-overlay">
+    <div (click)="$event.stopPropagation()" class="modal-content">
+      <div class="modal-header">
+        <h2>Assign to Chapters</h2>
+        <button (click)="closeChapterModal()" class="btn-close" title="Close">
+          <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-description">
+          Select the chapters where this word should appear. A word can be assigned to multiple chapters.
+        </p>
+
+        <div *ngIf="loadingChapters()" class="loading-chapters">
+          <div class="spinner-small"></div>
+          <span>Loading chapters...</span>
+        </div>
+
+        <div *ngIf="!loadingChapters() && availableChapters().length === 0" class="no-chapters">
+          <p>No chapters available. Create a chapter first!</p>
+        </div>
+
+        <div *ngIf="!loadingChapters() && availableChapters().length > 0" class="chapters-list">
+          <label
+            *ngFor="let chapter of availableChapters()"
+            [class.disabled]="assigningChapter()"
+            class="chapter-checkbox-item">
+            <input
+              (change)="toggleChapterAssignment(chapter.id!, $event)"
+              [checked]="isWordInChapter(chapter.id!)"
+              [disabled]="assigningChapter()"
+              type="checkbox"
+            />
+            <span class="checkbox-label">
+              <span class="chapter-title">{{ chapter.title }}</span>
+              <span class="chapter-order-badge">{{ chapter.orderIndex }}</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="closeChapterModal()" class="btn-secondary">
+          Close
+        </button>
       </div>
     </div>
   </div>

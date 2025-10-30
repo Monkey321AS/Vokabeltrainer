@@ -1,0 +1,73 @@
+<div class="word-view-container">
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading">
+    <div class="spinner"></div>
+    <p>Loading word...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error()" class="error-message">
+    <p>{{ error() }}</p>
+    <button (click)="goBack()" class="btn-secondary">Go Back</button>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading() && !error() && word()" class="word-content">
+    <!-- Header -->
+    <div class="word-header">
+      <button (click)="goBack()" class="btn-back">
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </button>
+      <div class="word-info">
+        <h1>{{ word()?.baseForm }}</h1>
+        <div class="word-meta">
+          <span *ngIf="word()?.partOfSpeech" class="word-pos-badge">{{ word()?.partOfSpeech }}</span>
+          <span *ngIf="word()?.scriptForm" class="word-script-header">{{ word()?.scriptForm }}</span>
+        </div>
+      </div>
+      <button (click)="openSettings()" class="btn-settings" title="Word Settings">
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path
+            d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Word Details Section -->
+    <div class="word-details-section">
+      <!-- Transliteration -->
+      <div *ngIf="word()?.transliteration" class="detail-row">
+        <span class="detail-label">
+          <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 0 1 6.412 9m0 0c.276.497.61.992 1.02 1.485M6.412 9a18.022 18.022 0 0 1 3.636-5.5M9 3h3.5M21 21l-3.5-3.5M15.5 14h3a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-.5a2 2 0 0 0-2 2v.5M19 14v7"/>
+          </svg>
+          Transliteration
+        </span>
+        <span class="detail-value">{{ word()?.transliteration }}</span>
+      </div>
+
+      <!-- Translations -->
+      <div *ngIf="word()?.translations && word()!.translations!.length > 0" class="detail-row translations-row">
+        <span class="detail-label">Translations</span>
+        <div class="detail-value">
+          <ul class="translations-list">
+            <li *ngFor="let translation of word()?.translations; let i = index" class="translation-item">
+              <span class="translation-number">{{ i + 1 }}.</span>
+              <span class="translation-text">{{ translation }}</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div *ngIf="word()?.notes" class="detail-row notes-row">
+        <span class="detail-label">Notes</span>
+        <p class="detail-value word-notes-text">{{ word()?.notes }}</p>
+      </div>
+    </div>
+  </div>
+</div>

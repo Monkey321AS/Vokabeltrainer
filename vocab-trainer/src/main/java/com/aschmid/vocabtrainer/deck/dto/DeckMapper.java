@@ -57,6 +57,7 @@ public class DeckMapper {
         .createdByUsername(createdByUsername)
         .createdDate(deck.getCreatedDate())
         .lastModifiedDate(deck.getLastModifiedDate())
+        .version(deck.getVersion())
         .build();
   }
 }

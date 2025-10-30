@@ -12,6 +12,8 @@ import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Val
 import {createChapter} from '../../services/fn/chapter/create-chapter';
 import {createWord} from '../../services/fn/word/create-word';
 import {getAllTranslationsByWordId} from '../../services/fn/word-translation/get-all-translations-by-word-id';
+import {addWordToChapter} from '../../services/fn/chapter/add-word-to-chapter';
+import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList} from '@angular/cdk/drag-drop';
 
 interface WordTranslationResponse {
   id?: number;
@@ -29,7 +31,7 @@ interface WordWithTranslations extends WordResponseDto {
 @Component({
   selector: 'app-deck-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, CdkDropList, CdkDrag, CdkDragPlaceholder],
   templateUrl: './deck-detail.component.html',
   styleUrl: './deck-detail.component.scss'
 })
@@ -50,6 +52,19 @@ export class DeckDetailComponent implements OnInit {
   wordForm: FormGroup;
   savingWord = signal(false);
   wordError = signal<string | null>(null);
+
+  assigningWord = signal(false);
+
+  // Context Menu
+  activeContextMenu = signal<number | null>(null);
+
+  // Chapter Assignment Modal
+  showChapterModal = signal(false);
+  selectedWord = signal<WordWithTranslations | null>(null);
+  availableChapters = signal<ChapterResponseDto[]>([]);
+  wordChapters = signal<number[]>([]);
+  loadingChapters = signal(false);
+  assigningChapter = signal(false);
 
   partOfSpeechOptions = [
     {value: '', label: 'Select Part of Speech'},
@@ -168,8 +183,13 @@ export class DeckDetailComponent implements OnInit {
 
   openChapter(chapterId: number | undefined) {
     if (chapterId && this.deckId) {
-      // TODO: Navigate to chapter detail view
-      console.log('Open chapter:', chapterId);
+      this.router.navigate(['/deck', this.deckId, 'chapter', chapterId]);
+    }
+  }
+
+  openWord(wordId: number | undefined) {
+    if (wordId && this.deckId) {
+      this.router.navigate(['/deck', this.deckId, 'word', wordId]);
     }
   }
 
@@ -380,7 +400,150 @@ export class DeckDetailComponent implements OnInit {
     }
   }
 
+  async onWordDroppedOnChapter(event: CdkDragDrop<ChapterResponseDto, any, WordWithTranslations>) {
+    console.log('Word dropped on chapter:', event);
+
+    // Wenn das Item aus der gleichen Liste kommt, ignorieren
+    if (event.previousContainer === event.container) {
+      console.log('Same container, ignoring');
+      return;
+    }
+
+    const word = event.item.data as WordWithTranslations;
+    const chapter = event.container.data as ChapterResponseDto;
+
+    console.log('Word:', word);
+    console.log('Chapter:', chapter);
+
+    if (!word.id || !chapter.id) {
+      console.error('Word or chapter ID is missing');
+      return;
+    }
+
+    try {
+      this.assigningWord.set(true);
+
+      await lastValueFrom(
+        addWordToChapter(this.http, this.apiConfig.rootUrl, {
+          body: {
+            wordId: word.id,
+            chapterId: chapter.id
+          }
+        })
+      );
+
+      console.log('Word successfully assigned to chapter');
+
+      // Reload deck details to refresh the lists
+      await this.loadDeckDetails();
+
+    } catch (err: any) {
+      console.error('Error assigning word to chapter:', err);
+      this.error.set('Word could not be assigned to chapter. Please try again.');
+    } finally {
+      this.assigningWord.set(false);
+    }
+  }
+
+  getChapterDropListIds(): string[] {
+    return this.chapters().map((_, index) => `chapter-list-${index}`);
+  }
+
+  canDropWord = (drag: any, drop: any): boolean => {
+    console.log('Can drop word check:', drag, drop);
+    return !this.assigningWord();
+  };
+
   goBack() {
     this.router.navigate(['/dashboard']);
+  }
+
+  // Context Menu Methods
+  toggleContextMenu(event: Event, wordId: number) {
+    event.stopPropagation();
+    if (this.activeContextMenu() === wordId) {
+      this.activeContextMenu.set(null);
+    } else {
+      this.activeContextMenu.set(wordId);
+    }
+  }
+
+  editWord(wordId: number) {
+    // TODO: Implement edit word functionality
+    console.log('Edit word:', wordId);
+    this.activeContextMenu.set(null);
+  }
+
+  async showChapterAssignment(word: WordWithTranslations) {
+    this.activeContextMenu.set(null);
+    this.selectedWord.set(word);
+    this.showChapterModal.set(true);
+
+    if (!this.deckId || !word.id) return;
+
+    try {
+      this.loadingChapters.set(true);
+
+      // Use already loaded chapters
+      this.availableChapters.set(this.chapters());
+
+      // TODO: Load chapters this word is already assigned to
+      // This requires a backend API endpoint: GET /word/{word-id}/chapters
+      // For now, we'll assume unassigned words are not in any chapter
+      this.wordChapters.set([]);
+
+    } catch (err) {
+      console.error('Error loading chapters:', err);
+    } finally {
+      this.loadingChapters.set(false);
+    }
+  }
+
+  closeChapterModal() {
+    this.showChapterModal.set(false);
+    this.selectedWord.set(null);
+    this.availableChapters.set([]);
+    this.wordChapters.set([]);
+  }
+
+  isWordInChapter(chapterId: number): boolean {
+    return this.wordChapters().includes(chapterId);
+  }
+
+  async toggleChapterAssignment(chapterId: number, event: any) {
+    const isChecked = event.target.checked;
+    const wordId = this.selectedWord()?.id;
+
+    if (!wordId) return;
+
+    try {
+      this.assigningChapter.set(true);
+
+      if (isChecked) {
+        // Add word to chapter
+        await lastValueFrom(
+          addWordToChapter(this.http, this.apiConfig.rootUrl, {
+            body: {wordId, chapterId}
+          })
+        );
+        this.wordChapters.set([...this.wordChapters(), chapterId]);
+
+        // Reload deck details to update the unassigned words list
+        await this.loadDeckDetails();
+      } else {
+        // TODO: Remove word from chapter
+        // This requires a backend API endpoint: DELETE /chapter/word or similar
+        console.warn('Remove word from chapter not yet implemented in backend');
+        event.target.checked = true; // Revert checkbox
+        return;
+      }
+
+    } catch (err) {
+      console.error('Error toggling chapter assignment:', err);
+      // Revert checkbox state on error
+      event.target.checked = !isChecked;
+    } finally {
+      this.assigningChapter.set(false);
+    }
   }
 }

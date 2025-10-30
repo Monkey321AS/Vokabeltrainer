@@ -1118,6 +1118,68 @@
         }
       }
     },
+    "/chapter/{chapter-id}/words": {
+      "get": {
+        "tags": [
+          "Chapter"
+        ],
+        "summary": "Get all words of a chapter",
+        "operationId": "getWordsByChapter",
+        "parameters": [
+          {
+            "name": "chapter-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Words successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid chapter ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Chapter not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/chapter/deck/{deck-id}": {
       "get": {
         "tags": [
@@ -1437,6 +1499,10 @@
           "lastModifiedDate": {
             "type": "string",
             "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -1455,6 +1521,10 @@
             "type": "string"
           },
           "orderIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "wordCount": {
             "type": "integer",
             "format": "int32"
           },

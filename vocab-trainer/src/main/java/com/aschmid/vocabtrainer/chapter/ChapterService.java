@@ -8,6 +8,9 @@ import com.aschmid.vocabtrainer.chapter.word.ChapterWordRepository;
 import com.aschmid.vocabtrainer.chapter.word.dto.ChapterWordMapper;
 import com.aschmid.vocabtrainer.chapter.word.dto.ChapterWordRequestDto;
 import com.aschmid.vocabtrainer.common.PageResponse;
+import com.aschmid.vocabtrainer.deck.DeckTouchService;
+import com.aschmid.vocabtrainer.word.dto.WordMapper;
+import com.aschmid.vocabtrainer.word.dto.WordResponseDto;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -15,6 +18,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -26,6 +30,8 @@ public class ChapterService {
   private final ChapterMapper chapterMapper;
   private final ChapterWordRepository chapterWordRepository;
   private final ChapterWordMapper chapterWordMapper;
+  private final WordMapper wordMapper;
+  private final DeckTouchService deckTouchService;
 
   public Long save(ChapterRequestDto request) {
     // Validate that title is unique within the deck
@@ -40,6 +46,7 @@ public class ChapterService {
     }
 
     Chapter chapter = chapterMapper.toChapter(request);
+
     return chapterRepository.save(chapter).getId();
   }
 
@@ -73,8 +80,31 @@ public class ChapterService {
         .toList();
   }
 
+  @Transactional
   public Long addWord(ChapterWordRequestDto request) {
     ChapterWord chapterWord = chapterWordMapper.toChapterWord(request);
-    return chapterWordRepository.save(chapterWord).getId();
+    ChapterWord saved = chapterWordRepository.save(chapterWord);
+
+    // Touch the deck to trigger lastModifiedDate update for sync detection
+    // We need to load the chapter with its deck to avoid lazy loading issues
+    Chapter chapter = chapterRepository.findByIdWithDeck(request.chapterId())
+        .orElseThrow(() -> new EntityNotFoundException("Chapter not found with id: " + request.chapterId()));
+
+    deckTouchService.touch(chapter.getDeck());
+
+    return saved.getId();
+  }
+
+  public List<WordResponseDto> getWordsByChapter(Long chapterId) {
+    // Verify chapter exists
+    if (!chapterRepository.existsById(chapterId)) {
+      throw new EntityNotFoundException("Chapter not found with id: " + chapterId);
+    }
+
+    List<ChapterWord> chapterWords = chapterWordRepository.findByChapterId(chapterId);
+    return chapterWords.stream()
+        .map(ChapterWord::getWord)
+        .map(wordMapper::toWordResponse)
+        .toList();
   }
 }
