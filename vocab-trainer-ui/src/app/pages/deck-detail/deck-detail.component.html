@@ -33,6 +33,71 @@
       </button>
     </div>
 
+    <!-- Chapter Form Modal -->
+    <div (click)="closeChapterForm()" *ngIf="showChapterForm()" class="modal-overlay">
+      <div (click)="$event.stopPropagation()" class="modal-content">
+        <div class="modal-header">
+          <h2>Create New Chapter</h2>
+          <button (click)="closeChapterForm()" class="btn-close" title="Close">
+            <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <form (ngSubmit)="saveChapter()" [formGroup]="chapterForm" class="chapter-form">
+          <!-- General error message for duplicates -->
+          <div *ngIf="chapterError()" class="alert-error">
+            {{ chapterError() }}
+          </div>
+
+          <div class="form-group">
+            <label for="chapter-title">Title <span class="required">*</span></label>
+            <input
+              [class.invalid]="chapterForm.get('title')?.invalid && chapterForm.get('title')?.touched"
+              class="form-control"
+              formControlName="title"
+              id="chapter-title"
+              placeholder="Enter chapter title"
+              type="text"
+            />
+            <div *ngIf="chapterForm.get('title')?.invalid && chapterForm.get('title')?.touched" class="error-text">
+              <span *ngIf="chapterForm.get('title')?.errors?.['required']">Title is required</span>
+              <span *ngIf="chapterForm.get('title')?.errors?.['maxlength']">Title must not exceed 255 characters</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="chapter-order">Order Index <span class="required">*</span></label>
+            <input
+              [class.invalid]="chapterForm.get('orderIndex')?.invalid && chapterForm.get('orderIndex')?.touched"
+              class="form-control"
+              formControlName="orderIndex"
+              id="chapter-order"
+              min="0"
+              type="number"
+            />
+            <div *ngIf="chapterForm.get('orderIndex')?.invalid && chapterForm.get('orderIndex')?.touched"
+                 class="error-text">
+              <span *ngIf="chapterForm.get('orderIndex')?.errors?.['required']">Order index is required</span>
+              <span *ngIf="chapterForm.get('orderIndex')?.errors?.['min']">Order index must be at least 0</span>
+            </div>
+            <small class="form-hint">Position of this chapter in the deck</small>
+          </div>
+
+          <div class="form-actions">
+            <button (click)="closeChapterForm()" [disabled]="savingChapter()" class="btn-secondary" type="button">
+              Cancel
+            </button>
+            <button [disabled]="chapterForm.invalid || savingChapter()" class="btn-primary" type="submit">
+              <span *ngIf="!savingChapter()">Create Chapter</span>
+              <span *ngIf="savingChapter()">Creating...</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- Chapters Section -->
     <div class="chapters-section">
       <div class="section-header">

@@ -28,6 +28,17 @@ public class ChapterService {
   private final ChapterWordMapper chapterWordMapper;
 
   public Long save(ChapterRequestDto request) {
+    // Validate that title is unique within the deck
+    if (chapterRepository.existsByDeckIdAndTitle(request.deckId(), request.title())) {
+      throw new IllegalArgumentException("A chapter with title '" + request.title() + "' already exists in this deck");
+    }
+
+    // Validate that orderIndex is unique within the deck
+    if (chapterRepository.existsByDeckIdAndOrderIndex(request.deckId(), request.orderIndex())) {
+      throw new IllegalArgumentException(
+          "A chapter with order index " + request.orderIndex() + " already exists in this deck");
+    }
+
     Chapter chapter = chapterMapper.toChapter(request);
     return chapterRepository.save(chapter).getId();
   }

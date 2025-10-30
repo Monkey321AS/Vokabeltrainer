@@ -11,4 +11,8 @@ public interface ChapterRepository extends JpaRepository<Chapter, Long> {
   List<Chapter> findByDeckIdOrderByOrderIndexAsc(Long deckId);
 
   List<Chapter> findByDeckId(Long deckId);
+
+  boolean existsByDeckIdAndTitle(Long deckId, String title);
+
+  boolean existsByDeckIdAndOrderIndex(Long deckId, Integer orderIndex);
 }
