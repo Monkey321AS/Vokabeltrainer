@@ -203,4 +203,24 @@ public class DeckController {
     service.updateUserPermission(request, authentication);
     return ResponseEntity.ok().build();
   }
+
+  @Operation(summary = "Delete a deck")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Deck successfully deleted",
+          content = @Content(schema = @Schema(implementation = Void.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid ID",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403",
+          description = "No permission to delete this deck. Only owners and editors can delete decks.",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Deck not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @DeleteMapping("{deck-id}")
+  public ResponseEntity<Void> deleteDeck(@PathVariable("deck-id") Long id, Authentication authentication) {
+    service.delete(id, authentication);
+    return ResponseEntity.ok().build();
+  }
 }

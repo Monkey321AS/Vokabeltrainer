@@ -169,4 +169,45 @@ public class ChapterController {
     service.update(id, request, authentication);
     return ResponseEntity.ok().build();
   }
+
+  @Operation(summary = "Delete a chapter")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Chapter successfully deleted",
+          content = @Content(schema = @Schema(implementation = Void.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid ID",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403",
+          description = "No permission to delete this chapter. Only owners and editors can delete chapters.",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Chapter not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @DeleteMapping("{chapter-id}")
+  public ResponseEntity<Void> deleteChapter(@PathVariable("chapter-id") Long id, Authentication authentication) {
+    service.delete(id, authentication);
+    return ResponseEntity.ok().build();
+  }
+
+  @Operation(summary = "Delete a chapter including all its words")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Chapter and all its words successfully deleted",
+          content = @Content(schema = @Schema(implementation = Void.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid ID",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403",
+          description = "No permission to delete this chapter. Only owners and editors can delete chapters.",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Chapter not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @DeleteMapping("{chapter-id}/with-words")
+  public ResponseEntity<Void> deleteChapterWithWords(@PathVariable("chapter-id") Long id,
+      Authentication authentication) {
+    service.deleteWithWords(id, authentication);
+    return ResponseEntity.ok().build();
+  }
 }

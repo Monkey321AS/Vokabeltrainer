@@ -13,4 +13,6 @@ public interface WordFormRepository extends JpaRepository<WordForm, Long> {
   List<WordForm> findByFormType(String formType);
 
   List<WordForm> findByWordIdAndFormType(Long wordId, String formType);
+
+  void deleteByWordId(Long wordId);
 }

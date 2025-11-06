@@ -22,4 +22,6 @@ public interface WordProgressRepository extends JpaRepository<WordProgress, Long
       "SELECT wp FROM WordProgress wp WHERE wp.userId = :userId AND wp.nextReviewDue <= :date ORDER BY wp" +
           ".nextReviewDue ASC")
   List<WordProgress> findDueWordsForUser(@Param("userId") String userId, @Param("date") LocalDate date);
+
+  void deleteByWordId(Long wordId);
 }

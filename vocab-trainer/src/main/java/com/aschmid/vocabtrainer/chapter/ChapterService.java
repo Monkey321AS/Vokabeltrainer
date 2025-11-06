@@ -11,8 +11,13 @@ import com.aschmid.vocabtrainer.chapter.word.dto.ChapterWordRequestDto;
 import com.aschmid.vocabtrainer.common.PageResponse;
 import com.aschmid.vocabtrainer.deck.DeckTouchService;
 import com.aschmid.vocabtrainer.security.PermissionService;
+import com.aschmid.vocabtrainer.word.Word;
+import com.aschmid.vocabtrainer.word.WordRepository;
 import com.aschmid.vocabtrainer.word.dto.WordMapper;
 import com.aschmid.vocabtrainer.word.dto.WordResponseDto;
+import com.aschmid.vocabtrainer.word.form.WordFormRepository;
+import com.aschmid.vocabtrainer.word.progress.WordProgressRepository;
+import com.aschmid.vocabtrainer.word.translation.WordTranslationRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -36,6 +41,10 @@ public class ChapterService {
   private final WordMapper wordMapper;
   private final DeckTouchService deckTouchService;
   private final PermissionService permissionService;
+  private final WordRepository wordRepository;
+  private final WordTranslationRepository wordTranslationRepository;
+  private final WordFormRepository wordFormRepository;
+  private final WordProgressRepository wordProgressRepository;
 
   public Long save(ChapterRequestDto request, Authentication authentication) {
     // Check permission to create chapters in this deck
@@ -168,6 +177,75 @@ public class ChapterService {
     }
 
     chapterRepository.save(chapter);
+
+    // Touch the deck to trigger version increment and lastModifiedDate update
+    deckTouchService.touch(chapter.getDeck());
+  }
+
+  /**
+   * Delete a chapter and unassign all words (words remain in the deck without chapter)
+   */
+  @Transactional
+  public void delete(Long id, Authentication authentication) {
+    // Check permission to delete (must be able to edit the chapter)
+    if (!permissionService.canEditChapter(id, authentication)) {
+      throw new SecurityException("You do not have permission to delete this chapter");
+    }
+
+    Chapter chapter = chapterRepository.findById(id)
+        .orElseThrow(() -> new EntityNotFoundException("Chapter not found with id: " + id));
+
+    // Delete only the chapter-word relations (words remain in the deck)
+    chapterWordRepository.deleteByChapterId(id);
+
+    // Delete the chapter
+    chapterRepository.delete(chapter);
+
+    // Touch the deck to trigger version increment and lastModifiedDate update
+    deckTouchService.touch(chapter.getDeck());
+  }
+
+  /**
+   * Delete a chapter and cascade delete all associated words and their related data Words that are in other chapters
+   * will NOT be deleted
+   */
+  @Transactional
+  public void deleteWithWords(Long id, Authentication authentication) {
+    // Check permission to delete (must be able to edit the chapter)
+    if (!permissionService.canEditChapter(id, authentication)) {
+      throw new SecurityException("You do not have permission to delete this chapter");
+    }
+
+    Chapter chapter = chapterRepository.findById(id)
+        .orElseThrow(() -> new EntityNotFoundException("Chapter not found with id: " + id));
+
+    // Get all words in this chapter
+    List<ChapterWord> chapterWords = chapterWordRepository.findByChapterId(id);
+
+    // Delete all chapter-word relations for this chapter first
+    chapterWordRepository.deleteByChapterId(id);
+
+    // Check each word if it's still in other chapters
+    for (ChapterWord chapterWord : chapterWords) {
+      Word word = chapterWord.getWord();
+
+      // Check if this word is still in any other chapter
+      List<ChapterWord> otherChapterWords = chapterWordRepository.findByWordId(word.getId());
+
+      // Only delete the word if it's not in any other chapter
+      if (otherChapterWords.isEmpty()) {
+        // Delete all word-related data (translations, forms, progress)
+        wordTranslationRepository.deleteByWordId(word.getId());
+        wordFormRepository.deleteByWordId(word.getId());
+        wordProgressRepository.deleteByWordId(word.getId());
+
+        // Delete the word itself
+        wordRepository.delete(word);
+      }
+    }
+
+    // Delete the chapter
+    chapterRepository.delete(chapter);
 
     // Touch the deck to trigger version increment and lastModifiedDate update
     deckTouchService.touch(chapter.getDeck());

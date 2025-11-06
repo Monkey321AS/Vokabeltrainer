@@ -13,4 +13,8 @@ public interface ChapterWordRepository extends JpaRepository<ChapterWord, Long> 
   List<ChapterWord> findByWordId(Long wordId);
 
   void deleteByChapterIdAndWordId(Long chapterId, Long wordId);
+
+  void deleteByChapterId(Long chapterId);
+
+  void deleteByWordId(Long wordId);
 }

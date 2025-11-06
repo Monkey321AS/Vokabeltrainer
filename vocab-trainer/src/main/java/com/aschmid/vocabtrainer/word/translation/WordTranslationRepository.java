@@ -9,4 +9,6 @@ import java.util.List;
 public interface WordTranslationRepository extends JpaRepository<WordTranslation, Long> {
 
   List<WordTranslation> findByWordId(Long wordId);
+
+  void deleteByWordId(Long wordId);
 }

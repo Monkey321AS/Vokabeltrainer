@@ -270,4 +270,34 @@ public class WordService {
     // Touch the deck to trigger version increment and lastModifiedDate update
     deckTouchService.touch(word.getDeck());
   }
+
+  @Transactional
+  public void delete(Long id, Authentication authentication) {
+    // Check permission to delete (must be able to edit the word)
+    if (!permissionService.canEditWord(id, authentication)) {
+      throw new SecurityException("You do not have permission to delete this word");
+    }
+
+    Word word = wordRepository.findById(id)
+        .orElseThrow(() -> new EntityNotFoundException("Word not found with id: " + id));
+
+    // Delete all related entities
+    // 1. Delete all translations
+    wordTranslationRepository.deleteByWordId(id);
+
+    // 2. Delete all forms
+    wordFormRepository.deleteByWordId(id);
+
+    // 3. Delete all progress entries
+    wordProgressRepository.deleteByWordId(id);
+
+    // 4. Delete all chapter-word relations
+    chapterWordRepository.deleteByWordId(id);
+
+    // 5. Delete the word itself
+    wordRepository.delete(word);
+
+    // Touch the deck to trigger version increment and lastModifiedDate update
+    deckTouchService.touch(word.getDeck());
+  }
 }

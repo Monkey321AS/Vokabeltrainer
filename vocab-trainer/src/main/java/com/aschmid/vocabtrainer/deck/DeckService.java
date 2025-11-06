@@ -1,5 +1,8 @@
 package com.aschmid.vocabtrainer.deck;
 
+import com.aschmid.vocabtrainer.chapter.Chapter;
+import com.aschmid.vocabtrainer.chapter.ChapterRepository;
+import com.aschmid.vocabtrainer.chapter.word.ChapterWordRepository;
 import com.aschmid.vocabtrainer.common.PageResponse;
 import com.aschmid.vocabtrainer.deck.dto.DeckMapper;
 import com.aschmid.vocabtrainer.deck.dto.DeckRequestDto;
@@ -11,6 +14,11 @@ import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionReques
 import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionUpdateRequestDto;
 import com.aschmid.vocabtrainer.security.PermissionService;
 import com.aschmid.vocabtrainer.user.KeycloakUserService;
+import com.aschmid.vocabtrainer.word.Word;
+import com.aschmid.vocabtrainer.word.WordRepository;
+import com.aschmid.vocabtrainer.word.form.WordFormRepository;
+import com.aschmid.vocabtrainer.word.progress.WordProgressRepository;
+import com.aschmid.vocabtrainer.word.translation.WordTranslationRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -34,6 +42,12 @@ public class DeckService {
   private final DeckUserPermissionMapper deckUserPermissionMapper;
   private final PermissionService permissionService;
   private final KeycloakUserService keycloakUserService;
+  private final WordRepository wordRepository;
+  private final ChapterRepository chapterRepository;
+  private final ChapterWordRepository chapterWordRepository;
+  private final WordTranslationRepository wordTranslationRepository;
+  private final WordFormRepository wordFormRepository;
+  private final WordProgressRepository wordProgressRepository;
 
   public Long save(DeckRequestDto request) {
     Deck deck = deckMapper.toDeck(request);
@@ -140,5 +154,47 @@ public class DeckService {
         deckRepository.save(deck);
       }
     }
+  }
+
+  @Transactional
+  public void delete(Long id, Authentication authentication) {
+    // Check if user has permission to delete (owner or editor)
+    if (!permissionService.canEditDeck(id, authentication)) {
+      throw new SecurityException("You do not have permission to delete this deck");
+    }
+
+    Deck deck = deckRepository.findById(id)
+        .orElseThrow(() -> new EntityNotFoundException("Deck not found with id: " + id));
+
+    // Delete all related entities in correct order
+    // 1. First, get all words and chapters of this deck
+    List<Word> words = wordRepository.findByDeckIdOrderByCreatedDateDesc(id);
+    List<Chapter> chapters = chapterRepository.findByDeckIdOrderByOrderIndexAsc(id);
+
+    // 2. Delete all word-related data (translations, forms, progress, chapter-word relations)
+    for (Word word : words) {
+      wordTranslationRepository.deleteByWordId(word.getId());
+      wordFormRepository.deleteByWordId(word.getId());
+      wordProgressRepository.deleteByWordId(word.getId());
+      chapterWordRepository.deleteByWordId(word.getId());
+    }
+
+    // 3. Delete all words
+    wordRepository.deleteAll(words);
+
+    // 4. Delete all chapter-word relations for these chapters (if any remain)
+    for (Chapter chapter : chapters) {
+      chapterWordRepository.deleteByChapterId(chapter.getId());
+    }
+
+    // 5. Delete all chapters
+    chapterRepository.deleteAll(chapters);
+
+    // 6. Delete all deck user permissions
+    List<DeckUserPermission> permissions = deckUserPermissionRepository.findByDeckId(id);
+    deckUserPermissionRepository.deleteAll(permissions);
+
+    // 7. Finally, delete the deck itself
+    deckRepository.delete(deck);
   }
 }
