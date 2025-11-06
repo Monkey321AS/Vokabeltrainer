@@ -37,6 +37,12 @@ spring:
     servlet:
       path: /api/v1
 
+keycloak:
+  server-url: http://localhost:9090
+  realm: vocabtrainer
+  client-id: vocab-trainer-backend
+  client-secret: YALZngmopfAGRHazeyLl8meJ2Zixs5H1
+
 logging:
   level:
     org.hibernate.tool.schema: ERROR

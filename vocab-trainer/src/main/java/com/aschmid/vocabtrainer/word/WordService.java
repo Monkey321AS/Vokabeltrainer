@@ -9,9 +9,11 @@ import com.aschmid.vocabtrainer.deck.Deck;
 import com.aschmid.vocabtrainer.deck.DeckRepository;
 import com.aschmid.vocabtrainer.deck.DeckTouchService;
 import com.aschmid.vocabtrainer.deck.userpermission.DeckUserPermissionRepository;
+import com.aschmid.vocabtrainer.security.PermissionService;
 import com.aschmid.vocabtrainer.word.dto.WordMapper;
 import com.aschmid.vocabtrainer.word.dto.WordRequestDto;
 import com.aschmid.vocabtrainer.word.dto.WordResponseDto;
+import com.aschmid.vocabtrainer.word.dto.WordUpdateRequestDto;
 import com.aschmid.vocabtrainer.word.form.WordForm;
 import com.aschmid.vocabtrainer.word.form.WordFormRepository;
 import com.aschmid.vocabtrainer.word.form.dto.WordFormMapper;
@@ -56,9 +58,15 @@ public class WordService {
   private final DeckUserPermissionRepository deckUserPermissionRepository;
   private final DeckTouchService deckTouchService;
   private final WordProgressSyncService wordProgressSyncService;
+  private final PermissionService permissionService;
 
   @Transactional
   public Long save(WordRequestDto request, Authentication connectedUser) {
+    // Check permission to create words in this deck
+    if (!permissionService.canEditDeck(request.deckId(), connectedUser)) {
+      throw new SecurityException("You do not have permission to create words in this deck");
+    }
+
     String userId = ((Jwt) connectedUser.getPrincipal()).getSubject();
 
     // Create and save the word
@@ -115,13 +123,25 @@ public class WordService {
     return wordProgressRepository.save(wordProgress).getId();
   }
 
-  public WordResponseDto getById(Long id) {
-    return wordRepository.findById(id)
-        .map(wordMapper::toWordResponse)
+  public WordResponseDto getById(Long id, Authentication authentication) {
+    Word word = wordRepository.findById(id)
         .orElseThrow(() -> new EntityNotFoundException("Word not found with id: " + id));
+
+    // Check permission to view the deck
+    if (!permissionService.canViewDeck(word.getDeck().getId(), authentication)) {
+      throw new SecurityException("You do not have permission to view this word");
+    }
+
+    return wordMapper.toWordResponse(word);
   }
 
-  public PageResponse<WordResponseDto> findAllWordsByDeck(int page, int size, Long deckId) {
+  public PageResponse<WordResponseDto> findAllWordsByDeck(int page, int size, Long deckId,
+      Authentication authentication) {
+    // Check permission to view the deck
+    if (!permissionService.canViewDeck(deckId, authentication)) {
+      throw new SecurityException("You do not have permission to view words in this deck");
+    }
+
     Pageable pageable = PageRequest.of(page, size, Sort.by("createdDate").descending());
     Page<Word> wordsPage = wordRepository.findByDeckId(pageable, deckId);
     List<WordResponseDto> wordResponseDto = wordsPage.stream().map(wordMapper::toWordResponse).toList();
@@ -197,10 +217,57 @@ public class WordService {
     return syncNeeded;
   }
 
-  public List<WordResponseDto> findUnassignedWordsByDeck(Long deckId) {
+  public List<WordResponseDto> findUnassignedWordsByDeck(Long deckId, Authentication authentication) {
+    // Check permission to view the deck
+    if (!permissionService.canViewDeck(deckId, authentication)) {
+      throw new SecurityException("You do not have permission to view words in this deck");
+    }
+
     List<Word> unassignedWords = wordRepository.findUnassignedWordsByDeckId(deckId);
     return unassignedWords.stream()
         .map(wordMapper::toWordResponse)
         .toList();
+  }
+
+  @Transactional
+  public void update(Long wordId, WordUpdateRequestDto request, Authentication connectedUser) {
+    // Check permission
+    if (!permissionService.canEditWord(wordId, connectedUser)) {
+      throw new SecurityException("You do not have permission to edit this word");
+    }
+
+    // Find the word
+    Word word = wordRepository.findById(wordId)
+        .orElseThrow(() -> new EntityNotFoundException("Word not found with id: " + wordId));
+
+    // Update word fields
+    word.setBaseForm(request.baseForm());
+    word.setScriptForm(request.scriptForm());
+    word.setTransliteration(request.transliteration());
+    if (request.partOfSpeech() != null && !request.partOfSpeech().isBlank()) {
+      word.setPartOfSpeech(com.aschmid.vocabtrainer.common.PartOfSpeech.valueOf(request.partOfSpeech()));
+    } else {
+      word.setPartOfSpeech(null);
+    }
+    word.setNotes(request.notes());
+
+    wordRepository.save(word);
+
+    // Delete existing translations
+    List<WordTranslation> existingTranslations = wordTranslationRepository.findByWordId(wordId);
+    wordTranslationRepository.deleteAll(existingTranslations);
+
+    // Create new translations
+    for (String translationText : request.translations()) {
+      WordTranslation translation = WordTranslation.builder()
+          .translation(translationText)
+          .context(request.context())
+          .word(word)
+          .build();
+      wordTranslationRepository.save(translation);
+    }
+
+    // Touch the deck to trigger version increment and lastModifiedDate update
+    deckTouchService.touch(word.getDeck());
   }
 }

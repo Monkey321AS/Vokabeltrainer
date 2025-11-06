@@ -4,6 +4,7 @@ import com.aschmid.vocabtrainer.common.PageResponse;
 import com.aschmid.vocabtrainer.deck.dto.DeckRequestDto;
 import com.aschmid.vocabtrainer.deck.dto.DeckResponseDto;
 import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionRequestDto;
+import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionUpdateRequestDto;
 import com.aschmid.vocabtrainer.exceptionHandler.ExceptionResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -174,5 +175,32 @@ public class DeckController {
   @PostMapping("/permissions")
   public ResponseEntity<Long> addUserPermission(@Valid @RequestBody DeckUserPermissionRequestDto request) {
     return ResponseEntity.ok(service.addUserPermission(request));
+  }
+
+  @Operation(summary = "Update or create a user permission for a deck using email")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Permission successfully updated/created",
+          content = @Content(schema = @Schema(implementation = Void.class))),
+      @ApiResponse(responseCode = "400", description = """
+          Invalid input data. Possible validation errors:
+          - 801: deckId is required
+          - 803: role is required
+          - 804: email is required
+          - 805: email must be valid""",
+          content = @Content(
+              schema = @Schema(implementation = ExceptionResponse.class),
+              examples = @ExampleObject(value = "{\"validationErrors\": [\"804\", \"805\"]}"))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403", description = "Only the deck owner can update permissions",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Deck or user not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @PutMapping("/permissions")
+  public ResponseEntity<Void> updateUserPermission(@Valid @RequestBody DeckUserPermissionUpdateRequestDto request,
+      Authentication authentication) {
+    service.updateUserPermission(request, authentication);
+    return ResponseEntity.ok().build();
   }
 }

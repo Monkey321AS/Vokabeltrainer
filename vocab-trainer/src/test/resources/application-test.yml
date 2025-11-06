@@ -28,6 +28,13 @@ spring:
     username: ""
     password: ""
 
+# Mock Keycloak configuration for tests
+keycloak:
+  server-url: http://localhost:9090
+  realm: vocabtrainer
+  client-id: test-client
+  client-secret: test-secret
+
 server:
   port: 8088
 

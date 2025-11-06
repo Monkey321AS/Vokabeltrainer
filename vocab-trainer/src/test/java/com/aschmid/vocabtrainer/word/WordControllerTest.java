@@ -1,6 +1,7 @@
 package com.aschmid.vocabtrainer.word;
 
 import com.aschmid.vocabtrainer.common.LanguageCode;
+import com.aschmid.vocabtrainer.config.KeycloakTestConfig;
 import com.aschmid.vocabtrainer.deck.Deck;
 import com.aschmid.vocabtrainer.deck.DeckRepository;
 import com.aschmid.vocabtrainer.word.dto.WordRequestDto;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -30,6 +32,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(KeycloakTestConfig.class)
 @Transactional
 class WordControllerTest {
 
@@ -203,12 +206,12 @@ class WordControllerTest {
         null
     );
 
-    // When & Then - Backend throws IllegalArgumentException -> 500
+    // When & Then - Backend throws EntityNotFoundException -> 404
     mockMvc.perform(post("/word")
             .with(jwt().jwt(builder -> builder.subject(TEST_USER_ID)))
             .contentType(MediaType.APPLICATION_JSON)
             .content(objectMapper.writeValueAsString(request)))
-        .andExpect(status().isInternalServerError())
+        .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.error").value("Deck not found with id: 99999"));
   }
 

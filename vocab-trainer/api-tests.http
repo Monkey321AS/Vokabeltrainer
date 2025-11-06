@@ -86,4 +86,13 @@ Authorization: Bearer {{auth_token}}
 GET http://localhost:8088/api/v1/deck/my-permissions
 Authorization: Bearer {{auth_token}}
 
-###
+### 11. Add Permission for User for Deck
+PUT http://localhost:8088/api/v1/deck/permissions
+Content-Type: application/json
+Authorization: Bearer {{auth_token}}
+
+{
+  "deckId": 3,
+  "email": "test@example.com",
+  "role": "OWNER"
+}

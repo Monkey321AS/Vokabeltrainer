@@ -1,6 +1,7 @@
 package com.aschmid.vocabtrainer.exceptionHandler;
 
 import jakarta.mail.MessagingException;
+import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
@@ -66,6 +67,30 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(INTERNAL_SERVER_ERROR)
         .body(ExceptionResponse.builder().businessErrorDescription("Internal error, please contact admin")
             .error(exp.getMessage()).build());
+  }
+
+  @ExceptionHandler(SecurityException.class)
+  public ResponseEntity<ExceptionResponse> handleException(SecurityException exp) {
+    return ResponseEntity.status(FORBIDDEN).body(
+        ExceptionResponse.builder()
+            .error(exp.getMessage())
+            .build());
+  }
+
+  @ExceptionHandler(EntityNotFoundException.class)
+  public ResponseEntity<ExceptionResponse> handleException(EntityNotFoundException exp) {
+    return ResponseEntity.status(NOT_FOUND).body(
+        ExceptionResponse.builder()
+            .error(exp.getMessage())
+            .build());
+  }
+
+  @ExceptionHandler(IllegalArgumentException.class)
+  public ResponseEntity<ExceptionResponse> handleException(IllegalArgumentException exp) {
+    return ResponseEntity.status(BAD_REQUEST).body(
+        ExceptionResponse.builder()
+            .error(exp.getMessage())
+            .build());
   }
 
 }

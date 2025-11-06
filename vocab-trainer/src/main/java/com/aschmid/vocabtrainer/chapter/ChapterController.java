@@ -2,6 +2,7 @@ package com.aschmid.vocabtrainer.chapter;
 
 import com.aschmid.vocabtrainer.chapter.dto.ChapterRequestDto;
 import com.aschmid.vocabtrainer.chapter.dto.ChapterResponseDto;
+import com.aschmid.vocabtrainer.chapter.dto.ChapterUpdateRequestDto;
 import com.aschmid.vocabtrainer.chapter.word.dto.ChapterWordRequestDto;
 import com.aschmid.vocabtrainer.common.PageResponse;
 import com.aschmid.vocabtrainer.exceptionHandler.ExceptionResponse;
@@ -16,6 +17,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -46,8 +48,9 @@ public class ChapterController {
           content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
   })
   @PostMapping
-  public ResponseEntity<Long> createChapter(@Valid @RequestBody ChapterRequestDto request) {
-    return ResponseEntity.ok(service.save(request));
+  public ResponseEntity<Long> createChapter(@Valid @RequestBody ChapterRequestDto request,
+      Authentication authentication) {
+    return ResponseEntity.ok(service.save(request, authentication));
   }
 
   @Operation(summary = "Get a chapter by ID")
@@ -62,8 +65,9 @@ public class ChapterController {
           content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
   })
   @GetMapping("{chapter-id}")
-  public ResponseEntity<ChapterResponseDto> getById(@PathVariable("chapter-id") Long id) {
-    return ResponseEntity.ok(service.getById(id));
+  public ResponseEntity<ChapterResponseDto> getById(@PathVariable("chapter-id") Long id,
+      Authentication authentication) {
+    return ResponseEntity.ok(service.getById(id, authentication));
   }
 
   @Operation(summary = "Find all chapters with pagination")
@@ -94,8 +98,9 @@ public class ChapterController {
           content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
   })
   @GetMapping("/deck/{deck-id}")
-  public ResponseEntity<List<ChapterResponseDto>> findChaptersByDeck(@PathVariable("deck-id") Long deckId) {
-    return ResponseEntity.ok(service.findChaptersByDeck(deckId));
+  public ResponseEntity<List<ChapterResponseDto>> findChaptersByDeck(@PathVariable("deck-id") Long deckId,
+      Authentication authentication) {
+    return ResponseEntity.ok(service.findChaptersByDeck(deckId, authentication));
   }
 
   @Operation(summary = "Add a word to a chapter")
@@ -117,8 +122,9 @@ public class ChapterController {
           content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
   })
   @PostMapping("/word")
-  public ResponseEntity<Long> addWordToChapter(@Valid @RequestBody ChapterWordRequestDto request) {
-    return ResponseEntity.ok(service.addWord(request));
+  public ResponseEntity<Long> addWordToChapter(@Valid @RequestBody ChapterWordRequestDto request,
+      Authentication authentication) {
+    return ResponseEntity.ok(service.addWord(request, authentication));
   }
 
   @Operation(summary = "Get all words of a chapter")
@@ -133,7 +139,34 @@ public class ChapterController {
           content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
   })
   @GetMapping("/{chapter-id}/words")
-  public ResponseEntity<List<WordResponseDto>> getWordsByChapter(@PathVariable("chapter-id") Long chapterId) {
-    return ResponseEntity.ok(service.getWordsByChapter(chapterId));
+  public ResponseEntity<List<WordResponseDto>> getWordsByChapter(@PathVariable("chapter-id") Long chapterId,
+      Authentication authentication) {
+    return ResponseEntity.ok(service.getWordsByChapter(chapterId, authentication));
+  }
+
+  @Operation(summary = "Update a chapter")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Chapter successfully updated",
+          content = @Content(schema = @Schema(implementation = Void.class))),
+      @ApiResponse(responseCode = "400", description = """
+          Invalid input data. Possible validation errors:
+          - 104: title is required and must not be blank
+          - 105: orderIndex is required""",
+          content = @Content(
+              schema = @Schema(implementation = ExceptionResponse.class),
+              examples = @ExampleObject(value = "{\"validationErrors\": [\"104\", \"105\"]}"))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403", description = "No permission to update chapters",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Chapter not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @PutMapping("{chapter-id}")
+  public ResponseEntity<Void> updateChapter(@PathVariable("chapter-id") Long id,
+      @Valid @RequestBody ChapterUpdateRequestDto request,
+      Authentication authentication) {
+    service.update(id, request, authentication);
+    return ResponseEntity.ok().build();
   }
 }

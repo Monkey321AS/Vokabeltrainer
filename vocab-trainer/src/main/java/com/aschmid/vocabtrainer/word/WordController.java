@@ -4,6 +4,7 @@ import com.aschmid.vocabtrainer.common.PageResponse;
 import com.aschmid.vocabtrainer.exceptionHandler.ExceptionResponse;
 import com.aschmid.vocabtrainer.word.dto.WordRequestDto;
 import com.aschmid.vocabtrainer.word.dto.WordResponseDto;
+import com.aschmid.vocabtrainer.word.dto.WordUpdateRequestDto;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.ExampleObject;
@@ -59,8 +60,9 @@ public class WordController {
           content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
   })
   @GetMapping("{word-id}")
-  public ResponseEntity<WordResponseDto> getById(@PathVariable("word-id") Long id) {
-    return ResponseEntity.ok(service.getById(id));
+  public ResponseEntity<WordResponseDto> getById(@PathVariable("word-id") Long id,
+      Authentication authentication) {
+    return ResponseEntity.ok(service.getById(id, authentication));
   }
 
   @Operation(summary = "Find all words of a deck with pagination")
@@ -78,8 +80,9 @@ public class WordController {
   public ResponseEntity<PageResponse<WordResponseDto>> findAllWordsByDeck(
       @PathVariable("deck-id") Long deckId,
       @RequestParam(name = "page", defaultValue = "0", required = false) int page,
-      @RequestParam(name = "size", defaultValue = "10", required = false) int size) {
-    return ResponseEntity.ok(service.findAllWordsByDeck(page, size, deckId));
+      @RequestParam(name = "size", defaultValue = "10", required = false) int size,
+      Authentication authentication) {
+    return ResponseEntity.ok(service.findAllWordsByDeck(page, size, deckId, authentication));
   }
 
   @Operation(summary = "Find all words of a deck that are not assigned to any chapter")
@@ -95,7 +98,34 @@ public class WordController {
   })
   @GetMapping("/deck/{deck-id}/unassigned")
   public ResponseEntity<java.util.List<WordResponseDto>> findUnassignedWordsByDeck(
-      @PathVariable("deck-id") Long deckId) {
-    return ResponseEntity.ok(service.findUnassignedWordsByDeck(deckId));
+      @PathVariable("deck-id") Long deckId,
+      Authentication authentication) {
+    return ResponseEntity.ok(service.findUnassignedWordsByDeck(deckId, authentication));
+  }
+
+  @Operation(summary = "Update a word")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Word successfully updated",
+          content = @Content(schema = @Schema(implementation = Void.class))),
+      @ApiResponse(responseCode = "400", description = """
+          Invalid input data. Possible validation errors:
+          - 1004: baseForm is required and must not be blank
+          - 1005: translations list is required and must not be empty""",
+          content = @Content(
+              schema = @Schema(implementation = ExceptionResponse.class),
+              examples = @ExampleObject(value = "{\"validationErrors\": [\"1004\", \"1005\"]}"))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403", description = "No permission to update words",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Word not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @PutMapping("{word-id}")
+  public ResponseEntity<Void> updateWord(@PathVariable("word-id") Long id,
+      @Valid @RequestBody WordUpdateRequestDto request,
+      Authentication connectedUser) {
+    service.update(id, request, connectedUser);
+    return ResponseEntity.ok().build();
   }
 }

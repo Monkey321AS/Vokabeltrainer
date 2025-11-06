@@ -19,7 +19,7 @@ docker run -p 9090:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin
 3. Name: `vocabtrainer`
 4. Klick "Create"
 
-## 4. Client erstellen
+## 4. Frontend Client erstellen
 
 1. Gehe zu "Clients" im linken Menü
 2. Klicke "Create client"
@@ -73,7 +73,75 @@ docker run -p 9090:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin
     - **Web Origins**: `http://localhost:4200`
     - Klicke "Save"
 
-## 5. Test-User erstellen
+## 5. Backend Service Account Client erstellen (für Permission-Verwaltung)
+
+⚠️ **Wichtig**: Dieser Client wird benötigt, damit das Backend Benutzer per E-Mail suchen und Permissions verwalten
+kann!
+
+1. Gehe zu "Clients" im linken Menü
+2. Klicke "Create client"
+
+### Schritt 1: General Settings
+
+- **Client type**: `OpenID Connect`
+- **Client ID**: `vocab-trainer-backend`
+- Klicke "Next"
+
+### Schritt 2: Capability config
+
+- ✅ **Client authentication**: `ON` (wichtig!)
+- ❌ **Authorization**: `OFF`
+- **Authentication flow**:
+    - ❌ **Standard flow**: `OFF`
+    - ❌ **Direct access grants**: `OFF`
+    - ✅ **Service accounts roles**: `ON` (wichtig!)
+    - ❌ **OAuth 2.0 Device Authorization Grant**: `OFF`
+    - ❌ **OIDC CIBA Grant**: `OFF`
+- Klicke "Next"
+
+### Schritt 3: Login settings
+
+- Lasse alle Felder leer (nicht benötigt für Service Account)
+- Klicke "Save"
+
+### Schritt 4: Client Secret kopieren
+
+1. Nach dem Speichern öffnet sich die Client-Detailseite
+2. Wechsle zum Tab **"Credentials"**
+3. Du siehst das **Client Secret**
+4. Klicke auf das Kopier-Symbol neben dem Secret
+5. **Bewahre dieses Secret sicher auf!**
+
+### Schritt 5: Service Account Roles zuweisen
+
+1. Bleibe auf der Client-Detailseite von `vocab-trainer-backend`
+2. Wechsle zum Tab **"Service account roles"**
+3. Klicke auf **"Assign role"**
+4. **Wichtig**: Wähle oben **"Filter by clients"** aus (NICHT "Filter by realm roles"!)
+5. Suche in der Liste nach **`realm-management`** und klappe es auf
+6. Suche und aktiviere folgende Rolle:
+    - ✅ **`view-users`** (oder `manage-users` für mehr Rechte)
+7. Klicke auf **"Assign"**
+
+💡 **Hinweis**: Die `view-users` Rolle ist eine **Client Role** des `realm-management` Clients, nicht eine Realm Role.
+Deshalb musst du "Filter by clients" wählen!
+
+### Schritt 6: Client Secret in application-dev.yml einfügen
+
+1. Öffne die Datei `vocab-trainer/src/main/resources/application-dev.yml`
+2. Füge das kopierte Client Secret ein:
+
+```yaml
+keycloak:
+  server-url: http://localhost:9090
+  realm: vocabtrainer
+  client-id: vocab-trainer-backend
+  client-secret: HIER_DEIN_CLIENT_SECRET_EINFÜGEN  # Das kopierte Secret hier einfügen
+```
+
+⚠️ **Wichtig**: Das Client Secret sollte **nie** in ein öffentliches Repository committet werden!
+
+## 6. Test-User erstellen
 
 1. Gehe zu "Users" im linken Menü
 2. Klicke "Create new user"
@@ -94,7 +162,7 @@ docker run -p 9090:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin
     - Klicke "Save"
     - Bestätige mit "Save password"
 
-## 6. Realm Roles erstellen (optional)
+## 7. Realm Roles erstellen (optional)
 
 1. Gehe zu "Realm roles" im linken Menü
 2. Klicke "Create role"
@@ -109,7 +177,7 @@ docker run -p 9090:8080 -e KEYCLOAK_ADMIN=admin -e KEYCLOAK_ADMIN_PASSWORD=admin
     - Wähle "USER"
     - Klicke "Assign"
 
-## 7. Test: Token abrufen
+## 8. Test: Token abrufen
 
 ### Mit IntelliJ HTTP Client (empfohlen):
 
@@ -142,7 +210,35 @@ curl -X POST http://localhost:9090/realms/vocabtrainer/protocol/openid-connect/t
 }
 ```
 
-## 8. Token dekodieren und testen
+## 9. Test: Permission API (nach Service Account Setup)
+
+Nach dem Einrichten des Service Account Clients kannst du testen, ob die Permission-Verwaltung funktioniert:
+
+```http
+PUT http://localhost:8080/api/v1/deck/permissions
+Content-Type: application/json
+Authorization: Bearer <dein-jwt-token>
+
+{
+  "deckId": 1,
+  "email": "test@example.com",
+  "role": "EDITOR"
+}
+```
+
+**Mögliche Rollen für Permissions:**
+
+- **VIEWER** - Kann Deck nur ansehen
+- **EDITOR** - Kann Deck bearbeiten
+- **OWNER** - Hat volle Rechte
+
+**Wichtige Hinweise:**
+
+- ⚠️ Nur der **ursprüngliche Ersteller** eines Decks kann Permissions vergeben
+- ⚠️ Die E-Mail-Adresse muss in Keycloak existieren
+- ⚠️ Das Client Secret sollte **nie** in ein öffentliches Repository committet werden
+
+## 10. Token dekodieren und testen
 
 Gehe zu https://jwt.io und füge den `access_token` ein, um zu sehen:
 
@@ -151,9 +247,9 @@ Gehe zu https://jwt.io und füge den `access_token` ein, um zu sehen:
 - `email`: test@example.com
 - `realm_access.roles`: Array mit Rollen
 
-## 9. Spring Boot application-dev.yml Konfiguration
+## 11. Spring Boot application-dev.yml Konfiguration
 
-Deine Konfiguration sollte sein:
+Deine vollständige Konfiguration sollte sein:
 
 ```yaml
 spring:
@@ -162,11 +258,17 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: "http://localhost:9090/realms/vocabtrainer"
+
+keycloak:
+  server-url: http://localhost:9090
+  realm: vocabtrainer
+  client-id: vocab-trainer-backend
+  client-secret: <dein-client-secret-hier>
 ```
 
 ✅ Das hast du bereits korrekt konfiguriert!
 
-## 10. Wichtige Hinweise
+## 12. Wichtige Hinweise
 
 ### Warum "Direct access grants"?
 
@@ -185,6 +287,17 @@ spring:
 
 - **Standard flow**: Für Browser-basierte Logins (Authorization Code Flow) - sicher für Produktion
 - **Direct access grants**: Für direkte Username/Password Authentifizierung - nur für Tests
+
+### Warum zwei Clients?
+
+- **vocab-trainer-client**: Für Frontend und Tests (Public Client)
+    - Standard flow für Browser-Login
+    - Direct access grants für Tests
+
+- **vocab-trainer-backend**: Für Backend-Operationen (Service Account)
+    - Service accounts roles für Keycloak Admin API
+    - Benötigt Client Secret
+    - Wird für Permission-Verwaltung verwendet
 
 ## Schnell-Setup Script (PowerShell)
 

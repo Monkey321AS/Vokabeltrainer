@@ -8,15 +8,21 @@ import com.aschmid.vocabtrainer.deck.userpermission.DeckUserPermission;
 import com.aschmid.vocabtrainer.deck.userpermission.DeckUserPermissionRepository;
 import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionMapper;
 import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionRequestDto;
+import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionUpdateRequestDto;
+import com.aschmid.vocabtrainer.security.PermissionService;
+import com.aschmid.vocabtrainer.user.KeycloakUserService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +32,8 @@ public class DeckService {
   private final DeckMapper deckMapper;
   private final DeckUserPermissionRepository deckUserPermissionRepository;
   private final DeckUserPermissionMapper deckUserPermissionMapper;
+  private final PermissionService permissionService;
+  private final KeycloakUserService keycloakUserService;
 
   public Long save(DeckRequestDto request) {
     Deck deck = deckMapper.toDeck(request);
@@ -84,5 +92,53 @@ public class DeckService {
       deckRepository.save(deck);
     }
     return deckUserPermissionRepository.save(deckUserPermission).getId();
+  }
+
+  @Transactional
+  public void updateUserPermission(DeckUserPermissionUpdateRequestDto request, Authentication authentication) {
+    // Only the owner can update permissions
+    if (!permissionService.isOwnerOfDeck(request.deckId(), authentication)) {
+      throw new SecurityException("Only the deck owner can update user permissions");
+    }
+
+    // Get userId from email via Keycloak
+    String userId = keycloakUserService.getUserIdByEmail(request.email());
+
+    // Verify deck exists
+    Deck deck = deckRepository.findById(request.deckId())
+        .orElseThrow(() -> new EntityNotFoundException("Deck not found with id: " + request.deckId()));
+
+    // Find existing permission
+    Optional<DeckUserPermission> existingPermission =
+        deckUserPermissionRepository.findByDeckIdAndUserId(request.deckId(), userId);
+
+    DeckRole role;
+    try {
+      role = DeckRole.valueOf(request.role().toUpperCase());
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException(
+          "Invalid role: " + request.role() + ". Valid roles are: VIEWER, EDITOR, OWNER");
+    }
+
+    if (existingPermission.isPresent()) {
+      // Update existing permission
+      DeckUserPermission permission = existingPermission.get();
+      permission.setRole(role);
+      deckUserPermissionRepository.save(permission);
+    } else {
+      // Create new permission
+      DeckUserPermission newPermission = DeckUserPermission.builder()
+          .deck(deck)
+          .userId(userId)
+          .role(role)
+          .build();
+      deckUserPermissionRepository.save(newPermission);
+
+      // Set deck as shared if not already
+      if (!deck.getIsShared()) {
+        deck.setIsShared(true);
+        deckRepository.save(deck);
+      }
+    }
   }
 }
