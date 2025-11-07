@@ -3,11 +3,14 @@
 
 export type { ChapterRequestDto } from './models/chapter-request-dto';
 export type { ChapterResponseDto } from './models/chapter-response-dto';
+export type { ChapterUpdateRequestDto } from './models/chapter-update-request-dto';
 export type { ChapterWordRequestDto } from './models/chapter-word-request-dto';
 export type { DeckRequestDto } from './models/deck-request-dto';
 export type { DeckResponseDto } from './models/deck-response-dto';
 export type { DeckUserPermissionRequestDto } from './models/deck-user-permission-request-dto';
+export type { DeckUserPermissionUpdateRequestDto } from './models/deck-user-permission-update-request-dto';
 export type { ExceptionResponse } from './models/exception-response';
 export type { PageResponse } from './models/page-response';
 export type { WordRequestDto } from './models/word-request-dto';
 export type { WordResponseDto } from './models/word-response-dto';
+export type { WordUpdateRequestDto } from './models/word-update-request-dto';

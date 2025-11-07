@@ -1,3 +1,6 @@
+// Import shared word item styles
+@use '../shared-word-item';
+
 .deck-detail-container {
   min-height: 100vh;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -367,187 +370,6 @@
   }
 }
 
-.word-item-compact {
-  background: #f7fafc;
-  border-radius: 12px;
-  padding: 1rem 1.5rem;
-  border-left: 4px solid #667eea;
-  transition: all 0.3s ease;
-  overflow: hidden;
-  cursor: grab;
-  user-select: none;
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-
-  &:hover {
-    background: #edf2f7;
-    transform: translateX(4px);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  }
-
-  &:active {
-    cursor: grabbing;
-  }
-
-  // Drag & Drop styles
-  &.cdk-drag-preview {
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
-    opacity: 0.95;
-    cursor: grabbing;
-    z-index: 1000;
-    border-left-color: #48bb78;
-    background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
-    animation: dragFloat 0.3s ease;
-
-    .word-content {
-      .word-base {
-        color: #667eea;
-      }
-    }
-  }
-
-  &.cdk-drag-animating {
-    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  &.cdk-drag-disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-
-  .word-content {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex: 1;
-    min-width: 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-
-    .word-base {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #2d3748;
-      flex-shrink: 0;
-    }
-
-    .word-pos {
-      background: #667eea;
-      color: white;
-      padding: 0.2rem 0.6rem;
-      border-radius: 12px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      flex-shrink: 0;
-    }
-
-    .word-script {
-      color: #4a5568;
-      font-size: 1rem;
-      font-style: italic;
-      flex-shrink: 0;
-    }
-
-    .word-transliteration {
-      color: #718096;
-      font-size: 0.95rem;
-      flex-shrink: 0;
-    }
-
-    .word-translations {
-      color: #718096;
-      font-size: 0.95rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      flex-shrink: 1;
-      min-width: 0;
-    }
-  }
-
-  .btn-context-menu {
-    background: transparent;
-    border: none;
-    color: #718096;
-    cursor: pointer;
-    padding: 0.5rem;
-    border-radius: 8px;
-    transition: all 0.2s ease;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    &:hover {
-      background: rgba(102, 126, 234, 0.1);
-      color: #667eea;
-    }
-
-    .icon-small {
-      width: 20px;
-      height: 20px;
-    }
-  }
-
-  .context-menu {
-    position: absolute;
-    right: 3.5rem;
-    top: 50%;
-    transform: translateY(-50%);
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-    z-index: 100;
-    min-width: 200px;
-    overflow: hidden;
-    animation: fadeIn 0.15s ease;
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translateY(-50%) scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(-50%) scale(1);
-      }
-    }
-
-    .context-menu-item {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 0.75rem 1rem;
-      color: #2d3748;
-      font-size: 0.875rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      border-bottom: 1px solid #f3f4f6;
-
-      &:last-child {
-        border-bottom: none;
-      }
-
-      &:hover {
-        background: #f9fafb;
-        color: #667eea;
-      }
-
-      .icon-small {
-        width: 16px;
-        height: 16px;
-        flex-shrink: 0;
-      }
-    }
-  }
-}
-
 // Modal Overlay and Content styles
 .modal-overlay {
   position: fixed;
@@ -734,6 +556,146 @@
 .modal-large {
   max-width: 700px;
   max-height: 85vh;
+}
+
+// Chapter Form Styles (same as Word Form)
+.chapter-form {
+  padding: 1.5rem;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  .alert-error {
+    background: #fee2e2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 1rem;
+    color: #dc2626;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    label,
+    .form-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #374151;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+
+      .required {
+        color: #dc2626;
+      }
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      color: #2d3748;
+      transition: all 0.2s ease;
+      background: #ffffff;
+      font-family: inherit;
+
+      &:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      &::placeholder {
+        color: #9ca3af;
+      }
+
+      &.invalid {
+        border-color: #dc2626;
+        background: #fef2f2;
+
+        &:focus {
+          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+      }
+    }
+
+    .form-hint {
+      font-size: 0.8125rem;
+      color: #6b7280;
+      line-height: 1.4;
+      margin-top: -0.25rem;
+    }
+
+    .error-text {
+      font-size: 0.8125rem;
+      color: #dc2626;
+      margin-top: -0.25rem;
+    }
+  }
+
+  // Form Actions
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+    margin-top: 0.5rem;
+
+    .btn-secondary,
+    .btn-primary {
+      padding: 0.75rem 1.5rem;
+      border-radius: 8px;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 100px;
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #374151;
+      border: 2px solid #e5e7eb;
+
+      &:hover:not(:disabled) {
+        background: #f9fafb;
+        border-color: #d1d5db;
+      }
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+
+      &:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+
+      &:active:not(:disabled) {
+        transform: translateY(0);
+      }
+    }
+  }
 }
 
 // Word Form Styles
@@ -979,6 +941,19 @@
   }
 
   .word-form {
+    padding: 1rem;
+
+    .form-actions {
+      flex-direction: column-reverse;
+
+      .btn-secondary,
+      .btn-primary {
+        width: 100%;
+      }
+    }
+  }
+
+  .chapter-form {
     padding: 1rem;
 
     .form-actions {

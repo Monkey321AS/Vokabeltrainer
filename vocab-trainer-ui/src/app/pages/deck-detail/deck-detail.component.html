@@ -24,7 +24,7 @@
         <h1>{{ deck()?.title }}</h1>
         <p *ngIf="deck()?.description" class="deck-description">{{ deck()?.description }}</p>
       </div>
-      <button (click)="openSettings()" class="btn-settings" title="Deck Settings">
+      <button (click)="openSettings()" *ngIf="canEdit()" class="btn-settings" title="Deck Settings">
         <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path
             d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
@@ -51,8 +51,11 @@
             {{ chapterError() }}
           </div>
 
+          <!-- Title -->
           <div class="form-group">
-            <label for="chapter-title">Title <span class="required">*</span></label>
+            <label class="form-label" for="chapter-title">
+              Title <span class="required">*</span>
+            </label>
             <input
               [class.invalid]="chapterForm.get('title')?.invalid && chapterForm.get('title')?.touched"
               class="form-control"
@@ -61,14 +64,18 @@
               placeholder="Enter chapter title"
               type="text"
             />
+            <small class="form-hint">A descriptive name for your chapter</small>
             <div *ngIf="chapterForm.get('title')?.invalid && chapterForm.get('title')?.touched" class="error-text">
               <span *ngIf="chapterForm.get('title')?.errors?.['required']">Title is required</span>
               <span *ngIf="chapterForm.get('title')?.errors?.['maxlength']">Title must not exceed 255 characters</span>
             </div>
           </div>
 
+          <!-- Order Index -->
           <div class="form-group">
-            <label for="chapter-order">Order Index <span class="required">*</span></label>
+            <label class="form-label" for="chapter-order">
+              Order Index <span class="required">*</span>
+            </label>
             <input
               [class.invalid]="chapterForm.get('orderIndex')?.invalid && chapterForm.get('orderIndex')?.touched"
               class="form-control"
@@ -77,12 +84,12 @@
               min="0"
               type="number"
             />
+            <small class="form-hint">Position of this chapter in the deck</small>
             <div *ngIf="chapterForm.get('orderIndex')?.invalid && chapterForm.get('orderIndex')?.touched"
                  class="error-text">
               <span *ngIf="chapterForm.get('orderIndex')?.errors?.['required']">Order index is required</span>
               <span *ngIf="chapterForm.get('orderIndex')?.errors?.['min']">Order index must be at least 0</span>
             </div>
-            <small class="form-hint">Position of this chapter in the deck</small>
           </div>
 
           <div class="form-actions">
@@ -275,7 +282,7 @@
     <div class="chapters-section">
       <div class="section-header">
         <h2>Chapters</h2>
-        <button (click)="addChapter()" class="btn-add" title="Add Chapter">
+        <button (click)="addChapter()" *ngIf="canEdit()" class="btn-add" title="Add Chapter">
           <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 5v14M5 12h14"/>
           </svg>
@@ -322,7 +329,7 @@
     <div class="words-section">
       <div class="section-header">
         <h2>Unassigned Vocabulary</h2>
-        <button (click)="addWord()" class="btn-add" title="Add Word">
+        <button (click)="addWord()" *ngIf="canEdit()" class="btn-add" title="Add Word">
           <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 5v14M5 12h14"/>
           </svg>
@@ -340,7 +347,7 @@
         <div
           *ngFor="let word of unassignedWords()"
           [cdkDragData]="word"
-          [cdkDragDisabled]="assigningWord()"
+          [cdkDragDisabled]="assigningWord() || !canEdit()"
           cdkDrag
           class="word-item-compact">
           <div *cdkDragPlaceholder class="word-drag-placeholder"></div>
@@ -355,6 +362,7 @@
           </span>
           <button
             (click)="toggleContextMenu($event, word.id!)"
+            *ngIf="canEdit()"
             class="btn-context-menu"
             title="More options">
             <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -367,7 +375,7 @@
           <!-- Context Menu -->
           <div
             (click)="$event.stopPropagation()"
-            *ngIf="activeContextMenu() === word.id"
+            *ngIf="activeContextMenu() === word.id && canEdit()"
             class="context-menu">
             <div (click)="editWord(word.id!)" class="context-menu-item">
               <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

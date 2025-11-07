@@ -7,26 +7,25 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
-import { DeckResponseDto } from '../../models/deck-response-dto';
 
-export interface GetById1$Params {
+export interface DeleteDeck$Params {
   'deck-id': number;
 }
 
-export function getById1(http: HttpClient, rootUrl: string, params: GetById1$Params, context?: HttpContext): Observable<StrictHttpResponse<DeckResponseDto>> {
-  const rb = new RequestBuilder(rootUrl, getById1.PATH, 'get');
+export function deleteDeck(http: HttpClient, rootUrl: string, params: DeleteDeck$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+  const rb = new RequestBuilder(rootUrl, deleteDeck.PATH, 'delete');
   if (params) {
     rb.path('deck-id', params['deck-id'], {});
   }
 
   return http.request(
-    rb.build({ responseType: 'json', accept: 'application/json', context })
+    rb.build({ responseType: 'text', accept: '*/*', context })
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<DeckResponseDto>;
+      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
     })
   );
 }
 
-getById1.PATH = '/deck/{deck-id}';
+deleteDeck.PATH = '/deck/{deck-id}';

@@ -98,6 +98,33 @@ public class DeckService {
         .toList();
   }
 
+  /**
+   * Get the permission of the current user for a specific deck. Returns the role (OWNER, EDITOR, VIEWER) or null if no
+   * permission.
+   */
+  public DeckRole getUserPermissionForDeck(Long deckId, Authentication authentication) {
+    String userId = ((org.springframework.security.oauth2.jwt.Jwt) authentication.getPrincipal()).getSubject();
+
+    // Check if deck exists
+    Deck deck = deckRepository.findById(deckId)
+        .orElseThrow(() -> new EntityNotFoundException("Deck not found with id: " + deckId));
+
+    // Check if user has explicit permission first (this takes precedence)
+    Optional<DeckUserPermission> permission =
+        deckUserPermissionRepository.findByDeckIdAndUserId(deckId, userId);
+
+    if (permission.isPresent()) {
+      return permission.get().getRole();
+    }
+
+    // If no explicit permission, check if user is the owner (creator)
+    if (deck.getCreatedBy().equals(userId)) {
+      return DeckRole.OWNER;
+    }
+
+    return null;
+  }
+
   public Long addUserPermission(DeckUserPermissionRequestDto request) {
     DeckUserPermission deckUserPermission = deckUserPermissionMapper.toDeckUserPermission(request);
     Deck deck = deckUserPermission.getDeck();

@@ -5,7 +5,7 @@ import {HttpClient} from '@angular/common/http';
 import {ApiConfiguration} from '../../services/api-configuration';
 import {ChapterResponseDto, WordResponseDto} from '../../services/models';
 import {lastValueFrom} from 'rxjs';
-import {getById2} from '../../services/fn/chapter/get-by-id-2';
+import {getById1} from '../../services/fn/chapter/get-by-id-1';
 import {getWordsByChapter} from '../../services/fn/chapter/get-words-by-chapter';
 import {getAllTranslationsByWordId} from '../../services/fn/word-translation/get-all-translations-by-word-id';
 import {findChaptersByDeck} from '../../services/fn/chapter/find-chapters-by-deck';
@@ -87,7 +87,7 @@ export class ChapterViewComponent implements OnInit {
       // Load chapter and words in parallel
       const [chapterResponse, wordsResponse] = await Promise.all([
         lastValueFrom(
-          getById2(this.http, this.apiConfig.rootUrl, {'chapter-id': this.chapterId})
+          getById1(this.http, this.apiConfig.rootUrl, {'chapter-id': this.chapterId})
         ),
         lastValueFrom(
           getWordsByChapter(this.http, this.apiConfig.rootUrl, {'chapter-id': this.chapterId})
@@ -190,8 +190,6 @@ export class ChapterViewComponent implements OnInit {
       this.availableChapters.set((chaptersResponse.body as any) || []);
 
       // TODO: Load chapters this word is already assigned to
-      // This requires a backend API endpoint: GET /word/{word-id}/chapters
-      // For now, we'll check if the word is in the current chapter
       const currentChapterWords = this.words().map(w => w.id);
       this.wordChapters.set(currentChapterWords.includes(word.id) ? [this.chapterId!] : []);
 

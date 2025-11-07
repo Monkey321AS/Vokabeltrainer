@@ -5,7 +5,7 @@ import {HttpClient} from '@angular/common/http';
 import {ApiConfiguration} from '../../services/api-configuration';
 import {ChapterResponseDto, DeckResponseDto, WordResponseDto} from '../../services/models';
 import {lastValueFrom} from 'rxjs';
-import {getById1} from '../../services/fn/deck/get-by-id-1';
+import {getById2} from '../../services/fn/deck/get-by-id-2';
 import {findChaptersByDeck} from '../../services/fn/chapter/find-chapters-by-deck';
 import {findUnassignedWordsByDeck} from '../../services/fn/word/find-unassigned-words-by-deck';
 import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
@@ -14,6 +14,7 @@ import {createWord} from '../../services/fn/word/create-word';
 import {getAllTranslationsByWordId} from '../../services/fn/word-translation/get-all-translations-by-word-id';
 import {addWordToChapter} from '../../services/fn/chapter/add-word-to-chapter';
 import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList} from '@angular/cdk/drag-drop';
+import {getMyPermissionForDeck} from '../../services/fn/deck/get-my-permission-for-deck';
 
 interface WordTranslationResponse {
   id?: number;
@@ -42,6 +43,9 @@ export class DeckDetailComponent implements OnInit {
   loading = signal(true);
   error = signal<string | null>(null);
   deckId: number | null = null;
+
+  // User permission for this deck
+  userPermission = signal<string | null>(null);
 
   showChapterForm = signal(false);
   chapterForm: FormGroup;
@@ -126,21 +130,33 @@ export class DeckDetailComponent implements OnInit {
       this.loading.set(true);
       this.error.set(null);
 
-      // Load deck, chapters, and unassigned words in parallel
-      const [deckResponse, chaptersResponse, unassignedWordsResponse] = await Promise.all([
+      console.log('🔍 Lade Permission für Deck-ID:', this.deckId);
+
+      // Load deck, chapters, unassigned words, and user permission in parallel
+      const [deckResponse, chaptersResponse, unassignedWordsResponse, permissionResponse] = await Promise.all([
         lastValueFrom(
-          getById1(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
+          getById2(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
         ),
         lastValueFrom(
           findChaptersByDeck(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
         ),
         lastValueFrom(
           findUnassignedWordsByDeck(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
+        ),
+        lastValueFrom(
+          getMyPermissionForDeck(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
         )
       ]);
 
+      console.log('Permission Response erhalten:', permissionResponse);
+      console.log('Permission Response Body:', permissionResponse.body);
+      console.log('Permission Response Body Type:', typeof permissionResponse.body);
+
       this.deck.set(deckResponse.body);
       this.chapters.set((chaptersResponse.body as any) || []);
+      this.userPermission.set(permissionResponse.body || null);
+
+      console.log('User Permission gesetzt auf:', this.userPermission());
 
       const words = Array.isArray((unassignedWordsResponse.body as any)) ? (unassignedWordsResponse.body as any) : [];
 
@@ -545,5 +561,13 @@ export class DeckDetailComponent implements OnInit {
     } finally {
       this.assigningChapter.set(false);
     }
+  }
+
+  /**
+   * Check if the user has editor or owner permission for this deck
+   */
+  canEdit(): boolean {
+    const permission = this.userPermission();
+    return permission === 'EDITOR' || permission === 'OWNER';
   }
 }

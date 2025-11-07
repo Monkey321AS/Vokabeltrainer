@@ -153,6 +153,24 @@ public class DeckController {
     return ResponseEntity.ok(service.findDecksWithUserPermission(userId));
   }
 
+  @Operation(summary = "Get current user's permission for a specific deck")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200",
+          description = "Permission successfully retrieved (returns role: OWNER, EDITOR, VIEWER, or null)",
+          content = @Content(schema = @Schema(implementation = String.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Deck not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @GetMapping("/{deck-id}/my-permission")
+  public ResponseEntity<String> getMyPermissionForDeck(
+      @PathVariable("deck-id") Long deckId,
+      Authentication authentication) {
+    DeckRole role = service.getUserPermissionForDeck(deckId, authentication);
+    return ResponseEntity.ok(role != null ? role.name() : null);
+  }
+
   @Operation(summary = "Add a user permission for a deck")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Permission successfully added",
