@@ -379,7 +379,6 @@
         <div
           *ngFor="let word of unassignedWords()"
           [cdkDragData]="word"
-          [cdkDragDisabled]="assigningWord() || !canEdit()"
           cdkDrag
           class="word-item-compact">
           <div *cdkDragPlaceholder class="word-drag-placeholder"></div>
@@ -423,7 +422,7 @@
               </svg>
               Update Word
             </div>
-            <div (click)="deleteWord(word.id!)" class="context-menu-item context-menu-item-danger">
+            <div (click)="deleteWord(word)" class="context-menu-item context-menu-item-danger">
               <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
               </svg>
@@ -483,6 +482,94 @@
       <div class="modal-footer">
         <button (click)="closeChapterModal()" class="btn-secondary">
           Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Word Modal -->
+  <div (click)="closeDeleteWordModal()" *ngIf="showDeleteWordModal()" class="modal-overlay">
+    <div (click)="$event.stopPropagation()" class="modal-content modal-danger">
+      <div class="modal-header">
+        <h2>Delete Word</h2>
+        <button (click)="closeDeleteWordModal()" class="btn-close" title="Close">
+          <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="delete-warning">
+          <svg class="icon-warning" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" x2="12" y1="9" y2="13"/>
+            <line x1="12" x2="12.01" y1="17" y2="17"/>
+          </svg>
+          <p class="warning-title">Warning! This action cannot be undone.</p>
+        </div>
+
+        <p class="modal-description">
+          Are you sure you want to delete the word <strong>{{ selectedWordForDeletion()?.baseForm }}</strong>?
+        </p>
+        <p class="modal-description-secondary">
+          This word will be permanently removed from all chapters in this deck.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="closeDeleteWordModal()" [disabled]="deletingWord()" class="btn-secondary">
+          Cancel
+        </button>
+        <button (click)="confirmDeleteWord()" [disabled]="deletingWord()" class="btn-danger">
+          <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          {{ deletingWord() ? 'Deleting...' : 'Delete Word' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Deck Modal -->
+  <div (click)="closeDeleteDeckModal()" *ngIf="showDeleteDeckModal()" class="modal-overlay">
+    <div (click)="$event.stopPropagation()" class="modal-content modal-danger">
+      <div class="modal-header">
+        <h2>Delete Deck</h2>
+        <button (click)="closeDeleteDeckModal()" class="btn-close" title="Close">
+          <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="delete-warning">
+          <svg class="icon-warning" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" x2="12" y1="9" y2="13"/>
+            <line x1="12" x2="12.01" y1="17" y2="17"/>
+          </svg>
+          <p class="warning-title">Warning! This action cannot be undone.</p>
+        </div>
+
+        <p class="modal-description">
+          Are you sure you want to delete the deck <strong>{{ deck()?.title }}</strong>?
+        </p>
+        <p class="modal-description-secondary">
+          This will permanently delete the deck and all its chapters and words.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button (click)="closeDeleteDeckModal()" [disabled]="deletingDeck()" class="btn-secondary">
+          Cancel
+        </button>
+        <button (click)="confirmDeleteDeck()" [disabled]="deletingDeck()" class="btn-danger">
+          <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+          </svg>
+          {{ deletingDeck() ? 'Deleting...' : 'Delete Deck' }}
         </button>
       </div>
     </div>

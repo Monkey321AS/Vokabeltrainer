@@ -3,10 +3,15 @@ import {CommonModule} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {HttpClient} from '@angular/common/http';
 import {ApiConfiguration} from '../../services/api-configuration';
-import {WordResponseDto} from '../../services/models';
+import {ChapterResponseDto, WordResponseDto} from '../../services/models';
 import {lastValueFrom} from 'rxjs';
 import {getById} from '../../services/fn/word/get-by-id';
 import {getAllTranslationsByWordId} from '../../services/fn/word-translation/get-all-translations-by-word-id';
+import {findChaptersByDeck} from '../../services/fn/chapter/find-chapters-by-deck';
+import {getChaptersByWord} from '../../services/fn/chapter/get-chapters-by-word';
+import {addWordToChapter} from '../../services/fn/chapter/add-word-to-chapter';
+import {removeWordFromChapter} from '../../services/fn/chapter/remove-word-from-chapter';
+import {deleteWord} from '../../services/fn/word/delete-word';
 
 interface WordTranslationResponse {
   id?: number;
@@ -39,6 +44,17 @@ export class WordViewComponent implements OnInit {
 
   // Context Menu
   showContextMenu = signal(false);
+
+  // Chapter Assignment Modal
+  showChapterModal = signal(false);
+  availableChapters = signal<ChapterResponseDto[]>([]);
+  wordChapters = signal<number[]>([]);
+  loadingChapters = signal(false);
+  assigningChapter = signal(false);
+
+  // Delete Word Modal
+  showDeleteModal = signal(false);
+  deletingWord = signal(false);
 
   constructor(
     private readonly http: HttpClient,
@@ -82,6 +98,11 @@ export class WordViewComponent implements OnInit {
 
       const wordData = wordResponse.body as WordResponseDto;
 
+      // Set deckId from word data if not already set from route params
+      if (!this.deckId && wordData.deckId) {
+        this.deckId = wordData.deckId;
+      }
+
       // Load translations
       const translationsResponse = await lastValueFrom(
         getAllTranslationsByWordId(this.http, this.apiConfig.rootUrl, {'word-id': this.wordId})
@@ -124,19 +145,124 @@ export class WordViewComponent implements OnInit {
 
   assignToChapters() {
     this.showContextMenu.set(false);
-    // TODO: Navigate to chapter assignment
-    console.log('Assign to chapters for word:', this.wordId);
+    this.showChapterModal.set(true);
+
+    if (!this.deckId || !this.wordId) {
+      console.error('Cannot assign to chapters: deckId or wordId is missing');
+      return;
+    }
+
+    this.loadChaptersForAssignment();
+  }
+
+  async loadChaptersForAssignment() {
+    if (!this.deckId || !this.wordId) return;
+
+    try {
+      this.loadingChapters.set(true);
+
+      // Load all chapters for this deck
+      const chaptersResponse = await lastValueFrom(
+        findChaptersByDeck(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
+      );
+      this.availableChapters.set((chaptersResponse.body as any) || []);
+
+      // Load chapters this word is already assigned to
+      const wordChaptersResponse = await lastValueFrom(
+        getChaptersByWord(this.http, this.apiConfig.rootUrl, {'word-id': this.wordId})
+      );
+      const assignedChapters = Array.isArray(wordChaptersResponse.body)
+        ? wordChaptersResponse.body as ChapterResponseDto[]
+        : [];
+      this.wordChapters.set(assignedChapters.map(ch => ch.id!));
+
+    } catch (err) {
+      console.error('Error loading chapters:', err);
+    } finally {
+      this.loadingChapters.set(false);
+    }
+  }
+
+  closeChapterModal() {
+    this.showChapterModal.set(false);
+    this.availableChapters.set([]);
+    this.wordChapters.set([]);
+  }
+
+  isWordInChapter(chapterId: number): boolean {
+    return this.wordChapters().includes(chapterId);
+  }
+
+  async toggleChapterAssignment(chapterId: number, event: any) {
+    const isChecked = event.target.checked;
+    const wordId = this.wordId;
+
+    if (!wordId) return;
+
+    try {
+      this.assigningChapter.set(true);
+
+      if (isChecked) {
+        // Add word to chapter
+        await lastValueFrom(
+          addWordToChapter(this.http, this.apiConfig.rootUrl, {
+            body: {wordId, chapterId}
+          })
+        );
+        this.wordChapters.set([...this.wordChapters(), chapterId]);
+      } else {
+        // Remove word from chapter
+        await lastValueFrom(
+          removeWordFromChapter(this.http, this.apiConfig.rootUrl, {
+            'chapter-id': chapterId,
+            'word-id': wordId
+          })
+        );
+        this.wordChapters.set(this.wordChapters().filter(id => id !== chapterId));
+      }
+
+    } catch (err) {
+      console.error('Error toggling chapter assignment:', err);
+      // Revert checkbox state on error
+      event.target.checked = !isChecked;
+    } finally {
+      this.assigningChapter.set(false);
+    }
   }
 
   updateWord() {
     this.showContextMenu.set(false);
-    // TODO: Navigate to edit word
+    // Navigate to edit word page (to be implemented)
+    // For now, just log - the edit functionality would need a separate edit form/modal
     console.log('Update word:', this.wordId);
+    // TODO: Implement edit word form/modal
   }
 
   deleteWord() {
     this.showContextMenu.set(false);
-    // TODO: Implement delete word functionality
-    console.log('Delete word:', this.wordId);
+    this.showDeleteModal.set(true);
+  }
+
+  closeDeleteModal() {
+    this.showDeleteModal.set(false);
+  }
+
+  async confirmDeleteWord() {
+    if (!this.wordId) return;
+
+    try {
+      this.deletingWord.set(true);
+      await lastValueFrom(
+        deleteWord(this.http, this.apiConfig.rootUrl, {'word-id': this.wordId})
+      );
+      this.showDeleteModal.set(false);
+      // Navigate back after successful deletion
+      this.goBack();
+    } catch (err) {
+      console.error('Error deleting word:', err);
+      alert('Failed to delete word. Please try again.');
+    } finally {
+      this.deletingWord.set(false);
+    }
   }
 }

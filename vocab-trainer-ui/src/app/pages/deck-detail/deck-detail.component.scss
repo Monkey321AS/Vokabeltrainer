@@ -616,6 +616,30 @@
   }
 }
 
+.btn-secondary {
+  background: white;
+  color: #667eea;
+  border: 2px solid #667eea;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background: #667eea;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
 .modal-footer {
   padding: 1.5rem;
   border-top: 1px solid #e5e7eb;
@@ -624,385 +648,87 @@
   gap: 1rem;
 }
 
-// Large Modal for Word Form
-.modal-large {
-  max-width: 700px;
-  max-height: 85vh;
+// Delete Modal Styles
+.modal-danger {
+  max-width: 600px;
 }
 
-// Chapter Form Styles (same as Word Form)
-.chapter-form {
-  padding: 1.5rem;
-  overflow-y: auto;
-  flex: 1;
+.delete-warning {
   display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
 
-  .alert-error {
-    background: #fee2e2;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    padding: 1rem;
-    color: #dc2626;
-    font-size: 0.875rem;
-    margin-bottom: 0.5rem;
+  .icon-warning {
+    width: 32px;
+    height: 32px;
+    stroke: #856404;
+    fill: #ffc107;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
   }
 
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-
-    label,
-    .form-label {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #374151;
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-
-      .required {
-        color: #dc2626;
-      }
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 0.75rem;
-      border: 2px solid #e5e7eb;
-      border-radius: 8px;
-      font-size: 0.9375rem;
-      color: #2d3748;
-      transition: all 0.2s ease;
-      background: #ffffff;
-      font-family: inherit;
-
-      &:focus {
-        outline: none;
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-      }
-
-      &::placeholder {
-        color: #9ca3af;
-      }
-
-      &.invalid {
-        border-color: #dc2626;
-        background: #fef2f2;
-
-        &:focus {
-          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-        }
-      }
-    }
-
-    .form-hint {
-      font-size: 0.8125rem;
-      color: #6b7280;
-      line-height: 1.4;
-      margin-top: -0.25rem;
-    }
-
-    .error-text {
-      font-size: 0.8125rem;
-      color: #dc2626;
-      margin-top: -0.25rem;
-    }
-  }
-
-  // Form Actions
-  .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid #e5e7eb;
-    margin-top: 0.5rem;
-
-    .btn-secondary,
-    .btn-primary {
-      padding: 0.75rem 1.5rem;
-      border-radius: 8px;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 100px;
-
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-      color: #374151;
-      border: 2px solid #e5e7eb;
-
-      &:hover:not(:disabled) {
-        background: #f9fafb;
-        border-color: #d1d5db;
-      }
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-
-      &:hover:not(:disabled) {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-      }
-
-      &:active:not(:disabled) {
-        transform: translateY(0);
-      }
-    }
-  }
-}
-
-// Word Form Styles
-.word-form {
-  padding: 1.5rem;
-  overflow-y: auto;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-
-  .alert-error {
-    background: #fee2e2;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    padding: 1rem;
-    color: #dc2626;
-    font-size: 0.875rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-
-    label {
-      font-size: 0.875rem;
-      font-weight: 600;
-      color: #374151;
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-
-      .required {
-        color: #dc2626;
-      }
-    }
-
-    .form-control {
-      width: 100%;
-      padding: 0.75rem;
-      border: 2px solid #e5e7eb;
-      border-radius: 8px;
-      font-size: 0.9375rem;
-      color: #2d3748;
-      transition: all 0.2s ease;
-      background: #ffffff;
-      font-family: inherit;
-
-      &:focus {
-        outline: none;
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-      }
-
-      &::placeholder {
-        color: #9ca3af;
-      }
-
-      &.invalid {
-        border-color: #dc2626;
-        background: #fef2f2;
-
-        &:focus {
-          box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-        }
-      }
-    }
-
-    textarea.form-control {
-      resize: vertical;
-      min-height: 80px;
-      line-height: 1.5;
-    }
-
-    select.form-control {
-      cursor: pointer;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M10.293 3.293L6 7.586 1.707 3.293A1 1 0 00.293 4.707l5 5a1 1 0 001.414 0l5-5a1 1 0 10-1.414-1.414z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 0.75rem center;
-      padding-right: 2.5rem;
-    }
-
-    .form-hint {
-      font-size: 0.8125rem;
-      color: #6b7280;
-      line-height: 1.4;
-      margin-top: -0.25rem;
-    }
-
-    .error-text {
-      font-size: 0.8125rem;
-      color: #dc2626;
-      margin-top: -0.25rem;
-    }
-  }
-
-  // Translations Container
-  .translations-container {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-  }
-
-  .translation-item {
-    display: flex;
-    gap: 0.5rem;
-    align-items: flex-start;
-
-    .form-control {
-      flex: 1;
-    }
-
-    .btn-remove {
-      flex-shrink: 0;
-      background: transparent;
-      border: 2px solid #e5e7eb;
-      color: #6b7280;
-      width: 42px;
-      height: 42px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-top: 0;
-
-      &:hover:not(:disabled) {
-        background: #fee2e2;
-        border-color: #fecaca;
-        color: #dc2626;
-      }
-
-      &:disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-      }
-
-      .icon {
-        width: 18px;
-        height: 18px;
-      }
-    }
-
-    .error-text {
-      margin-top: 0.25rem;
-    }
-  }
-
-  .btn-add-translation {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.75rem;
-    background: #f3f4f6;
-    border: 2px dashed #d1d5db;
-    border-radius: 8px;
-    color: #667eea;
-    font-size: 0.875rem;
+  .warning-title {
+    margin: 0;
     font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    margin-top: 0.5rem;
+    color: #856404;
+    font-size: 0.95rem;
+  }
+}
 
-    &:hover {
-      background: #ede9fe;
-      border-color: #667eea;
-      border-style: solid;
-    }
+.modal-description-secondary {
+  margin: 0.5rem 0 0 0;
+  color: #6b7280;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
 
-    .icon {
-      width: 18px;
-      height: 18px;
-    }
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
   }
 
-  // Form Actions
-  .form-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 1rem;
-    padding-top: 1rem;
-    border-top: 1px solid #e5e7eb;
-    margin-top: 0.5rem;
-
-    .btn-secondary,
-    .btn-primary {
-      padding: 0.75rem 1.5rem;
-      border-radius: 8px;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      border: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 100px;
-
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-    }
-
-    .btn-secondary {
-      background: #ffffff;
-      color: #374151;
-      border: 2px solid #e5e7eb;
-
-      &:hover:not(:disabled) {
-        background: #f9fafb;
-        border-color: #d1d5db;
-      }
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
-
-      &:hover:not(:disabled) {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-      }
-
-      &:active:not(:disabled) {
-        transform: translateY(0);
-      }
-    }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
   }
+
+  .icon-small {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+}
+
+// Modal for Settings
+.modal-settings {
+  max-width: 500px;
+  width: 100%;
 }
 
 // Responsive adjustments

@@ -17,6 +17,8 @@ import {getChaptersByWord} from '../../services/fn/chapter/get-chapters-by-word'
 import {removeWordFromChapter} from '../../services/fn/chapter/remove-word-from-chapter';
 import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList} from '@angular/cdk/drag-drop';
 import {getMyPermissionForDeck} from '../../services/fn/deck/get-my-permission-for-deck';
+import {deleteDeck} from '../../services/fn/deck/delete-deck';
+import {deleteWord} from '../../services/fn/word/delete-word';
 
 interface WordTranslationResponse {
   id?: number;
@@ -75,6 +77,16 @@ export class DeckDetailComponent implements OnInit {
   loadingChapters = signal(false);
   assigningChapter = signal(false);
 
+  // Delete Deck Modal
+  showDeleteDeckModal = signal(false);
+  deletingDeck = signal(false);
+
+
+  // Delete Word Modal
+  showDeleteWordModal = signal(false);
+  selectedWordForDeletion = signal<WordWithTranslations | null>(null);
+  deletingWord = signal(false);
+
   partOfSpeechOptions = [
     {value: '', label: 'Select Part of Speech'},
     {value: 'NOUN', label: 'Noun'},
@@ -112,6 +124,10 @@ export class DeckDetailComponent implements OnInit {
       notes: ['', [Validators.maxLength(1000)]],
       translations: this.fb.array([this.createTranslationControl()])
     });
+  }
+
+  get isDragDisabled(): boolean {
+    return this.assigningWord() || !this.canEdit();
   }
 
   get translations(): FormArray {
@@ -226,8 +242,30 @@ export class DeckDetailComponent implements OnInit {
 
   deleteDeck() {
     this.showSettingsMenu.set(false);
-    // TODO: Implement delete deck functionality
-    console.log('Delete deck:', this.deckId);
+    this.showDeleteDeckModal.set(true);
+  }
+
+  closeDeleteDeckModal() {
+    this.showDeleteDeckModal.set(false);
+  }
+
+  async confirmDeleteDeck() {
+    if (!this.deckId) return;
+
+    try {
+      this.deletingDeck.set(true);
+      await lastValueFrom(
+        deleteDeck(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
+      );
+      this.showDeleteDeckModal.set(false);
+      // Navigate back to dashboard after successful deletion
+      this.router.navigate(['/dashboard']);
+    } catch (err) {
+      console.error('Error deleting deck:', err);
+      alert('Error deleting deck. Please try again.');
+    } finally {
+      this.deletingDeck.set(false);
+    }
   }
 
   async toggleDeckVisibility() {
@@ -497,16 +535,43 @@ export class DeckDetailComponent implements OnInit {
   }
 
   editWord(wordId: number) {
+    this.activeContextMenu.set(null);
     // TODO: Implement edit word functionality
     console.log('Edit word:', wordId);
-    this.activeContextMenu.set(null);
   }
 
-  deleteWord(wordId: number) {
+  deleteWord(word: WordWithTranslations) {
     this.activeContextMenu.set(null);
-    // TODO: Implement delete word functionality
-    console.log('Delete word:', wordId);
+    this.selectedWordForDeletion.set(word);
+    this.showDeleteWordModal.set(true);
   }
+
+  closeDeleteWordModal() {
+    this.showDeleteWordModal.set(false);
+    this.selectedWordForDeletion.set(null);
+  }
+
+  async confirmDeleteWord() {
+    const word = this.selectedWordForDeletion();
+    if (!word || !word.id) return;
+
+    try {
+      this.deletingWord.set(true);
+      await lastValueFrom(
+        deleteWord(this.http, this.apiConfig.rootUrl, {'word-id': word.id})
+      );
+      this.showDeleteWordModal.set(false);
+      this.selectedWordForDeletion.set(null);
+      // Reload deck details to update the word list
+      await this.loadDeckDetails();
+    } catch (err) {
+      console.error('Error deleting word:', err);
+      alert('Error deleting word. Please try again.');
+    } finally {
+      this.deletingWord.set(false);
+    }
+  }
+
 
   async showChapterAssignment(word: WordWithTranslations) {
     this.activeContextMenu.set(null);

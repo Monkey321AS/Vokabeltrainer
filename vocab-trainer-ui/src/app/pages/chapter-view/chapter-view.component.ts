@@ -12,6 +12,9 @@ import {findChaptersByDeck} from '../../services/fn/chapter/find-chapters-by-dec
 import {addWordToChapter} from '../../services/fn/chapter/add-word-to-chapter';
 import {getChaptersByWord} from '../../services/fn/chapter/get-chapters-by-word';
 import {removeWordFromChapter} from '../../services/fn/chapter/remove-word-from-chapter';
+import {deleteChapter} from '../../services/fn/chapter/delete-chapter';
+import {deleteChapterWithWords} from '../../services/fn/chapter/delete-chapter-with-words';
+import {deleteWord} from '../../services/fn/word/delete-word';
 
 interface WordTranslationResponse {
   id?: number;
@@ -55,6 +58,15 @@ export class ChapterViewComponent implements OnInit {
   wordChapters = signal<number[]>([]);
   loadingChapters = signal(false);
   assigningChapter = signal(false);
+
+  // Delete Chapter Modal
+  showDeleteChapterModal = signal(false);
+  deletingChapter = signal(false);
+
+  // Delete Word Modal
+  showDeleteWordModal = signal(false);
+  selectedWordForDeletion = signal<WordWithTranslations | null>(null);
+  deletingWord = signal(false);
 
   constructor(
     private readonly http: HttpClient,
@@ -169,8 +181,47 @@ export class ChapterViewComponent implements OnInit {
 
   deleteChapter() {
     this.showSettingsMenu.set(false);
-    // TODO: Implement delete chapter functionality
-    console.log('Delete chapter:', this.chapterId);
+    this.showDeleteChapterModal.set(true);
+  }
+
+  closeDeleteChapterModal() {
+    this.showDeleteChapterModal.set(false);
+  }
+
+  async deleteChapterOnly() {
+    if (!this.chapterId) return;
+
+    try {
+      this.deletingChapter.set(true);
+      await lastValueFrom(
+        deleteChapter(this.http, this.apiConfig.rootUrl, {'chapter-id': this.chapterId})
+      );
+      this.showDeleteChapterModal.set(false);
+      this.goBack();
+    } catch (err) {
+      console.error('Error deleting chapter:', err);
+      alert('Error deleting chapter. Please try again.');
+    } finally {
+      this.deletingChapter.set(false);
+    }
+  }
+
+  async deleteChapterWithWords() {
+    if (!this.chapterId) return;
+
+    try {
+      this.deletingChapter.set(true);
+      await lastValueFrom(
+        deleteChapterWithWords(this.http, this.apiConfig.rootUrl, {'chapter-id': this.chapterId})
+      );
+      this.showDeleteChapterModal.set(false);
+      this.goBack();
+    } catch (err) {
+      console.error('Error deleting chapter with words:', err);
+      alert('Error deleting chapter with words. Please try again.');
+    } finally {
+      this.deletingChapter.set(false);
+    }
   }
 
   // Context Menu Methods
@@ -189,10 +240,36 @@ export class ChapterViewComponent implements OnInit {
     console.log('Edit word:', wordId);
   }
 
-  deleteWord(wordId: number) {
+  deleteWord(word: WordWithTranslations) {
     this.activeContextMenu.set(null);
-    // TODO: Implement delete word functionality
-    console.log('Delete word:', wordId);
+    this.selectedWordForDeletion.set(word);
+    this.showDeleteWordModal.set(true);
+  }
+
+  closeDeleteWordModal() {
+    this.showDeleteWordModal.set(false);
+    this.selectedWordForDeletion.set(null);
+  }
+
+  async confirmDeleteWord() {
+    const word = this.selectedWordForDeletion();
+    if (!word || !word.id) return;
+
+    try {
+      this.deletingWord.set(true);
+      await lastValueFrom(
+        deleteWord(this.http, this.apiConfig.rootUrl, {'word-id': word.id})
+      );
+      this.showDeleteWordModal.set(false);
+      this.selectedWordForDeletion.set(null);
+      // Reload chapter details to update the word list
+      await this.loadChapterDetails();
+    } catch (err) {
+      console.error('Error deleting word:', err);
+      alert('Error deleting word. Please try again.');
+    } finally {
+      this.deletingWord.set(false);
+    }
   }
 
   async assignToChapters(word: WordWithTranslations) {
