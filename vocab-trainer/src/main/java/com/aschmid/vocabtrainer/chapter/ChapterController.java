@@ -127,6 +127,27 @@ public class ChapterController {
     return ResponseEntity.ok(service.addWord(request, authentication));
   }
 
+  @Operation(summary = "Remove a word from a chapter")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Word successfully removed from chapter",
+          content = @Content(schema = @Schema(implementation = Void.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid chapter or word ID",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403", description = "No permission to remove words",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Chapter or word not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @DeleteMapping("/{chapter-id}/word/{word-id}")
+  public ResponseEntity<Void> removeWordFromChapter(@PathVariable("chapter-id") Long chapterId,
+      @PathVariable("word-id") Long wordId,
+      Authentication authentication) {
+    service.removeWord(chapterId, wordId, authentication);
+    return ResponseEntity.ok().build();
+  }
+
   @Operation(summary = "Get all words of a chapter")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Words successfully retrieved",
@@ -142,6 +163,23 @@ public class ChapterController {
   public ResponseEntity<List<WordResponseDto>> getWordsByChapter(@PathVariable("chapter-id") Long chapterId,
       Authentication authentication) {
     return ResponseEntity.ok(service.getWordsByChapter(chapterId, authentication));
+  }
+
+  @Operation(summary = "Get all chapters that contain a specific word")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Chapters successfully retrieved",
+          content = @Content(schema = @Schema(implementation = List.class))),
+      @ApiResponse(responseCode = "400", description = "Invalid word ID",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Word not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @GetMapping("/word/{word-id}")
+  public ResponseEntity<List<ChapterResponseDto>> getChaptersByWord(@PathVariable("word-id") Long wordId,
+      Authentication authentication) {
+    return ResponseEntity.ok(service.getChaptersByWord(wordId, authentication));
   }
 
   @Operation(summary = "Update a chapter")

@@ -163,7 +163,7 @@ public class DeckController {
       @ApiResponse(responseCode = "404", description = "Deck not found",
           content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
   })
-  @GetMapping("/{deck-id}/my-permission")
+  @GetMapping(value = "/{deck-id}/my-permission", produces = "text/plain")
   public ResponseEntity<String> getMyPermissionForDeck(
       @PathVariable("deck-id") Long deckId,
       Authentication authentication) {

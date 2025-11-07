@@ -10,6 +10,8 @@ import {getWordsByChapter} from '../../services/fn/chapter/get-words-by-chapter'
 import {getAllTranslationsByWordId} from '../../services/fn/word-translation/get-all-translations-by-word-id';
 import {findChaptersByDeck} from '../../services/fn/chapter/find-chapters-by-deck';
 import {addWordToChapter} from '../../services/fn/chapter/add-word-to-chapter';
+import {getChaptersByWord} from '../../services/fn/chapter/get-chapters-by-word';
+import {removeWordFromChapter} from '../../services/fn/chapter/remove-word-from-chapter';
 
 interface WordTranslationResponse {
   id?: number;
@@ -39,6 +41,9 @@ export class ChapterViewComponent implements OnInit {
 
   deckId: number | null = null;
   chapterId: number | null = null;
+
+  // Settings Context Menu
+  showSettingsMenu = signal(false);
 
   // Context Menu
   activeContextMenu = signal<number | null>(null);
@@ -74,6 +79,7 @@ export class ChapterViewComponent implements OnInit {
     // Close context menu when clicking outside
     document.addEventListener('click', () => {
       this.activeContextMenu.set(null);
+      this.showSettingsMenu.set(false);
     });
   }
 
@@ -150,11 +156,21 @@ export class ChapterViewComponent implements OnInit {
     }
   }
 
-  openSettings() {
-    if (this.chapterId) {
-      // TODO: Navigate to chapter settings
-      console.log('Open settings for chapter:', this.chapterId);
-    }
+  openSettings(event: Event) {
+    event.stopPropagation();
+    this.showSettingsMenu.set(!this.showSettingsMenu());
+  }
+
+  updateChapter() {
+    this.showSettingsMenu.set(false);
+    // TODO: Navigate to edit chapter
+    console.log('Update chapter:', this.chapterId);
+  }
+
+  deleteChapter() {
+    this.showSettingsMenu.set(false);
+    // TODO: Implement delete chapter functionality
+    console.log('Delete chapter:', this.chapterId);
   }
 
   // Context Menu Methods
@@ -168,12 +184,18 @@ export class ChapterViewComponent implements OnInit {
   }
 
   editWord(wordId: number) {
+    this.activeContextMenu.set(null);
     // TODO: Implement edit word functionality
     console.log('Edit word:', wordId);
-    this.activeContextMenu.set(null);
   }
 
-  async showChapterAssignment(word: WordWithTranslations) {
+  deleteWord(wordId: number) {
+    this.activeContextMenu.set(null);
+    // TODO: Implement delete word functionality
+    console.log('Delete word:', wordId);
+  }
+
+  async assignToChapters(word: WordWithTranslations) {
     this.activeContextMenu.set(null);
     this.selectedWord.set(word);
     this.showChapterModal.set(true);
@@ -189,9 +211,14 @@ export class ChapterViewComponent implements OnInit {
       );
       this.availableChapters.set((chaptersResponse.body as any) || []);
 
-      // TODO: Load chapters this word is already assigned to
-      const currentChapterWords = this.words().map(w => w.id);
-      this.wordChapters.set(currentChapterWords.includes(word.id) ? [this.chapterId!] : []);
+      // Load chapters this word is already assigned to
+      const wordChaptersResponse = await lastValueFrom(
+        getChaptersByWord(this.http, this.apiConfig.rootUrl, {'word-id': word.id})
+      );
+      const assignedChapters = Array.isArray(wordChaptersResponse.body)
+        ? wordChaptersResponse.body as ChapterResponseDto[]
+        : [];
+      this.wordChapters.set(assignedChapters.map(ch => ch.id!));
 
     } catch (err) {
       console.error('Error loading chapters:', err);
@@ -229,12 +256,14 @@ export class ChapterViewComponent implements OnInit {
         );
         this.wordChapters.set([...this.wordChapters(), chapterId]);
       } else {
-        // TODO: Remove word from chapter
-        // This requires a backend API endpoint: DELETE /chapter/word or similar
-        // For now, show a console warning
-        console.warn('Remove word from chapter not yet implemented in backend');
-        event.target.checked = true; // Revert checkbox
-        return;
+        // Remove word from chapter
+        await lastValueFrom(
+          removeWordFromChapter(this.http, this.apiConfig.rootUrl, {
+            'chapter-id': chapterId,
+            'word-id': wordId
+          })
+        );
+        this.wordChapters.set(this.wordChapters().filter(id => id !== chapterId));
       }
 
       // Reload chapter details if we modified the current chapter

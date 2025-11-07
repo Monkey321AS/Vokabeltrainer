@@ -183,6 +183,15 @@
         color: #667eea;
       }
 
+      &.context-menu-item-danger {
+        color: #dc3545;
+
+        &:hover {
+          background: #fee;
+          color: #c82333;
+        }
+      }
+
       .icon-small {
         width: 16px;
         height: 16px;

@@ -13,6 +13,8 @@ import {createChapter} from '../../services/fn/chapter/create-chapter';
 import {createWord} from '../../services/fn/word/create-word';
 import {getAllTranslationsByWordId} from '../../services/fn/word-translation/get-all-translations-by-word-id';
 import {addWordToChapter} from '../../services/fn/chapter/add-word-to-chapter';
+import {getChaptersByWord} from '../../services/fn/chapter/get-chapters-by-word';
+import {removeWordFromChapter} from '../../services/fn/chapter/remove-word-from-chapter';
 import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList} from '@angular/cdk/drag-drop';
 import {getMyPermissionForDeck} from '../../services/fn/deck/get-my-permission-for-deck';
 
@@ -46,6 +48,9 @@ export class DeckDetailComponent implements OnInit {
 
   // User permission for this deck
   userPermission = signal<string | null>(null);
+
+  // Settings Context Menu
+  showSettingsMenu = signal(false);
 
   showChapterForm = signal(false);
   chapterForm: FormGroup;
@@ -121,6 +126,12 @@ export class DeckDetailComponent implements OnInit {
         this.loadDeckDetails();
       }
     });
+
+    // Close context menus when clicking outside
+    document.addEventListener('click', () => {
+      this.activeContextMenu.set(null);
+      this.showSettingsMenu.set(false);
+    });
   }
 
   async loadDeckDetails() {
@@ -129,8 +140,6 @@ export class DeckDetailComponent implements OnInit {
     try {
       this.loading.set(true);
       this.error.set(null);
-
-      console.log('🔍 Lade Permission für Deck-ID:', this.deckId);
 
       // Load deck, chapters, unassigned words, and user permission in parallel
       const [deckResponse, chaptersResponse, unassignedWordsResponse, permissionResponse] = await Promise.all([
@@ -148,15 +157,10 @@ export class DeckDetailComponent implements OnInit {
         )
       ]);
 
-      console.log('Permission Response erhalten:', permissionResponse);
-      console.log('Permission Response Body:', permissionResponse.body);
-      console.log('Permission Response Body Type:', typeof permissionResponse.body);
-
       this.deck.set(deckResponse.body);
       this.chapters.set((chaptersResponse.body as any) || []);
       this.userPermission.set(permissionResponse.body || null);
 
-      console.log('User Permission gesetzt auf:', this.userPermission());
 
       const words = Array.isArray((unassignedWordsResponse.body as any)) ? (unassignedWordsResponse.body as any) : [];
 
@@ -209,11 +213,27 @@ export class DeckDetailComponent implements OnInit {
     }
   }
 
-  openSettings() {
-    if (this.deckId) {
-      // TODO: Navigate to deck settings
-      console.log('Open settings for deck:', this.deckId);
-    }
+  openSettings(event: Event) {
+    event.stopPropagation();
+    this.showSettingsMenu.set(!this.showSettingsMenu());
+  }
+
+  updateDeck() {
+    this.showSettingsMenu.set(false);
+    // TODO: Navigate to edit deck
+    console.log('Update deck:', this.deckId);
+  }
+
+  deleteDeck() {
+    this.showSettingsMenu.set(false);
+    // TODO: Implement delete deck functionality
+    console.log('Delete deck:', this.deckId);
+  }
+
+  async toggleDeckVisibility() {
+    this.showSettingsMenu.set(false);
+    // TODO: Implement toggle deck visibility (shared/private)
+    console.log('Toggle deck visibility:', this.deckId);
   }
 
   addChapter() {
@@ -417,19 +437,13 @@ export class DeckDetailComponent implements OnInit {
   }
 
   async onWordDroppedOnChapter(event: CdkDragDrop<ChapterResponseDto, any, WordWithTranslations>) {
-    console.log('Word dropped on chapter:', event);
-
     // Wenn das Item aus der gleichen Liste kommt, ignorieren
     if (event.previousContainer === event.container) {
-      console.log('Same container, ignoring');
       return;
     }
 
     const word = event.item.data as WordWithTranslations;
     const chapter = event.container.data as ChapterResponseDto;
-
-    console.log('Word:', word);
-    console.log('Chapter:', chapter);
 
     if (!word.id || !chapter.id) {
       console.error('Word or chapter ID is missing');
@@ -448,7 +462,6 @@ export class DeckDetailComponent implements OnInit {
         })
       );
 
-      console.log('Word successfully assigned to chapter');
 
       // Reload deck details to refresh the lists
       await this.loadDeckDetails();
@@ -466,7 +479,6 @@ export class DeckDetailComponent implements OnInit {
   }
 
   canDropWord = (drag: any, drop: any): boolean => {
-    console.log('Can drop word check:', drag, drop);
     return !this.assigningWord();
   };
 
@@ -490,6 +502,12 @@ export class DeckDetailComponent implements OnInit {
     this.activeContextMenu.set(null);
   }
 
+  deleteWord(wordId: number) {
+    this.activeContextMenu.set(null);
+    // TODO: Implement delete word functionality
+    console.log('Delete word:', wordId);
+  }
+
   async showChapterAssignment(word: WordWithTranslations) {
     this.activeContextMenu.set(null);
     this.selectedWord.set(word);
@@ -503,10 +521,14 @@ export class DeckDetailComponent implements OnInit {
       // Use already loaded chapters
       this.availableChapters.set(this.chapters());
 
-      // TODO: Load chapters this word is already assigned to
-      // This requires a backend API endpoint: GET /word/{word-id}/chapters
-      // For now, we'll assume unassigned words are not in any chapter
-      this.wordChapters.set([]);
+      // Load chapters this word is already assigned to
+      const chaptersResponse = await lastValueFrom(
+        getChaptersByWord(this.http, this.apiConfig.rootUrl, {'word-id': word.id})
+      );
+      const assignedChapters = Array.isArray(chaptersResponse.body)
+        ? chaptersResponse.body as ChapterResponseDto[]
+        : [];
+      this.wordChapters.set(assignedChapters.map(ch => ch.id!));
 
     } catch (err) {
       console.error('Error loading chapters:', err);
@@ -547,11 +569,17 @@ export class DeckDetailComponent implements OnInit {
         // Reload deck details to update the unassigned words list
         await this.loadDeckDetails();
       } else {
-        // TODO: Remove word from chapter
-        // This requires a backend API endpoint: DELETE /chapter/word or similar
-        console.warn('Remove word from chapter not yet implemented in backend');
-        event.target.checked = true; // Revert checkbox
-        return;
+        // Remove word from chapter
+        await lastValueFrom(
+          removeWordFromChapter(this.http, this.apiConfig.rootUrl, {
+            'chapter-id': chapterId,
+            'word-id': wordId
+          })
+        );
+        this.wordChapters.set(this.wordChapters().filter(id => id !== chapterId));
+
+        // Reload deck details to update the unassigned words list
+        await this.loadDeckDetails();
       }
 
     } catch (err) {

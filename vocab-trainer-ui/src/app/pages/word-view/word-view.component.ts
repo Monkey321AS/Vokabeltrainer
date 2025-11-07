@@ -37,6 +37,9 @@ export class WordViewComponent implements OnInit {
   deckId: number | null = null;
   chapterId: number | null = null;
 
+  // Context Menu
+  showContextMenu = signal(false);
+
   constructor(
     private readonly http: HttpClient,
     private readonly apiConfig: ApiConfiguration,
@@ -57,6 +60,11 @@ export class WordViewComponent implements OnInit {
         this.chapterId = chapterId ? +chapterId : null;
         this.loadWordDetails();
       }
+    });
+
+    // Close context menu when clicking outside
+    document.addEventListener('click', () => {
+      this.showContextMenu.set(false);
     });
   }
 
@@ -109,10 +117,26 @@ export class WordViewComponent implements OnInit {
     }
   }
 
-  openSettings() {
-    if (this.wordId) {
-      // TODO: Navigate to word settings
-      console.log('Open settings for word:', this.wordId);
-    }
+  openSettings(event: Event) {
+    event.stopPropagation();
+    this.showContextMenu.set(!this.showContextMenu());
+  }
+
+  assignToChapters() {
+    this.showContextMenu.set(false);
+    // TODO: Navigate to chapter assignment
+    console.log('Assign to chapters for word:', this.wordId);
+  }
+
+  updateWord() {
+    this.showContextMenu.set(false);
+    // TODO: Navigate to edit word
+    console.log('Update word:', this.wordId);
+  }
+
+  deleteWord() {
+    this.showContextMenu.set(false);
+    // TODO: Implement delete word functionality
+    console.log('Delete word:', this.wordId);
   }
 }

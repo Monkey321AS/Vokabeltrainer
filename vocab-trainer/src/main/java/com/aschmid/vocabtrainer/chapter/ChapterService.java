@@ -129,6 +129,29 @@ public class ChapterService {
     return saved.getId();
   }
 
+  @Transactional
+  public void removeWord(Long chapterId, Long wordId, Authentication authentication) {
+    // Check permission to edit the chapter
+    if (!permissionService.canEditChapter(chapterId, authentication)) {
+      throw new SecurityException("You do not have permission to remove words from this chapter");
+    }
+
+    // Verify chapter exists
+    Chapter chapter = chapterRepository.findById(chapterId)
+        .orElseThrow(() -> new EntityNotFoundException("Chapter not found with id: " + chapterId));
+
+    // Verify word exists
+    if (!wordRepository.existsById(wordId)) {
+      throw new EntityNotFoundException("Word not found with id: " + wordId);
+    }
+
+    // Remove the word from the chapter
+    chapterWordRepository.deleteByChapterIdAndWordId(chapterId, wordId);
+
+    // Touch the deck to trigger lastModifiedDate update
+    deckTouchService.touch(chapter.getDeck());
+  }
+
   public List<WordResponseDto> getWordsByChapter(Long chapterId, Authentication authentication) {
     // Verify chapter exists
     Chapter chapter = chapterRepository.findById(chapterId)
@@ -143,6 +166,23 @@ public class ChapterService {
     return chapterWords.stream()
         .map(ChapterWord::getWord)
         .map(wordMapper::toWordResponse)
+        .toList();
+  }
+
+  public List<ChapterResponseDto> getChaptersByWord(Long wordId, Authentication authentication) {
+    // Verify word exists and get its deck
+    Word word = wordRepository.findById(wordId)
+        .orElseThrow(() -> new EntityNotFoundException("Word not found with id: " + wordId));
+
+    // Check permission to view the deck
+    if (!permissionService.canViewDeck(word.getDeck().getId(), authentication)) {
+      throw new SecurityException("You do not have permission to view chapters for this word");
+    }
+
+    List<ChapterWord> chapterWords = chapterWordRepository.findByWordId(wordId);
+    return chapterWords.stream()
+        .map(ChapterWord::getChapter)
+        .map(chapterMapper::toChapterResponse)
         .toList();
   }
 
