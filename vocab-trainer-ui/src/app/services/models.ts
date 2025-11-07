@@ -7,6 +7,7 @@ export type { ChapterUpdateRequestDto } from './models/chapter-update-request-dt
 export type { ChapterWordRequestDto } from './models/chapter-word-request-dto';
 export type { DeckRequestDto } from './models/deck-request-dto';
 export type { DeckResponseDto } from './models/deck-response-dto';
+export type { DeckUpdateRequestDto } from './models/deck-update-request-dto';
 export type { DeckUserPermissionRequestDto } from './models/deck-user-permission-request-dto';
 export type { DeckUserPermissionUpdateRequestDto } from './models/deck-user-permission-update-request-dto';
 export type { ExceptionResponse } from './models/exception-response';

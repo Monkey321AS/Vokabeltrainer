@@ -171,7 +171,8 @@
               <span
                 *ngIf="wordForm.get('baseForm')?.errors?.['maxlength']">Base form must not exceed 255 characters</span>
             </div>
-            <small class="form-hint">The word in its base form (e.g., infinitive for verbs, singular for nouns)</small>
+            <small class="form-hint">The word in its base form (e.g., infinitive for verbs, singular for
+              nouns)</small>
           </div>
 
           <!-- Script Form -->
@@ -185,7 +186,8 @@
               placeholder="Enter word in original script"
               type="text"
             />
-            <div *ngIf="wordForm.get('scriptForm')?.invalid && wordForm.get('scriptForm')?.touched" class="error-text">
+            <div *ngIf="wordForm.get('scriptForm')?.invalid && wordForm.get('scriptForm')?.touched"
+                 class="error-text">
               <span
                 *ngIf="wordForm.get('scriptForm')?.errors?.['maxlength']">Script form must not exceed 255 characters</span>
             </div>
@@ -275,7 +277,8 @@
               rows="3"
             ></textarea>
             <div *ngIf="wordForm.get('context')?.invalid && wordForm.get('context')?.touched" class="error-text">
-              <span *ngIf="wordForm.get('context')?.errors?.['maxlength']">Context must not exceed 500 characters</span>
+                <span
+                  *ngIf="wordForm.get('context')?.errors?.['maxlength']">Context must not exceed 500 characters</span>
             </div>
             <small class="form-hint">Example sentences or usage context</small>
           </div>
@@ -310,6 +313,367 @@
       </div>
     </div>
 
+    <!-- Update Word Form Modal -->
+    <div (click)="closeUpdateWordForm()" *ngIf="showUpdateWordForm()" class="modal-overlay">
+      <div (click)="$event.stopPropagation()" class="modal-content modal-large">
+        <div class="modal-header">
+          <h2>Update Word</h2>
+          <button (click)="closeUpdateWordForm()" class="btn-close" title="Close">
+            <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <form (ngSubmit)="updateWordSubmit()" [formGroup]="wordForm" class="word-form">
+          <!-- General error message -->
+          <div *ngIf="updateWordError()" class="alert-error">
+            {{ updateWordError() }}
+          </div>
+
+          <!-- Base Form -->
+          <div class="form-group">
+            <label for="update-word-base-form">Base Form <span class="required">*</span></label>
+            <input
+              [class.invalid]="wordForm.get('baseForm')?.invalid && wordForm.get('baseForm')?.touched"
+              class="form-control"
+              formControlName="baseForm"
+              id="update-word-base-form"
+              placeholder="Enter base form of the word"
+              type="text"
+            />
+            <div *ngIf="wordForm.get('baseForm')?.invalid && wordForm.get('baseForm')?.touched" class="error-text">
+              <span *ngIf="wordForm.get('baseForm')?.errors?.['required']">Base form is required</span>
+              <span
+                *ngIf="wordForm.get('baseForm')?.errors?.['maxlength']">Base form must not exceed 255 characters</span>
+            </div>
+            <small class="form-hint">The word in its base form (e.g., infinitive for verbs, singular for
+              nouns)</small>
+          </div>
+
+          <!-- Script Form -->
+          <div class="form-group">
+            <label for="update-word-script-form">Script Form</label>
+            <input
+              [class.invalid]="wordForm.get('scriptForm')?.invalid && wordForm.get('scriptForm')?.touched"
+              class="form-control"
+              formControlName="scriptForm"
+              id="update-word-script-form"
+              placeholder="Enter word in original script"
+              type="text"
+            />
+            <div *ngIf="wordForm.get('scriptForm')?.invalid && wordForm.get('scriptForm')?.touched"
+                 class="error-text">
+              <span
+                *ngIf="wordForm.get('scriptForm')?.errors?.['maxlength']">Script form must not exceed 255 characters</span>
+            </div>
+            <small class="form-hint">The word in its original script (e.g., Chinese, Arabic, etc.)</small>
+          </div>
+
+          <!-- Transliteration -->
+          <div class="form-group">
+            <label for="update-word-transliteration">Transliteration</label>
+            <input
+              [class.invalid]="wordForm.get('transliteration')?.invalid && wordForm.get('transliteration')?.touched"
+              class="form-control"
+              formControlName="transliteration"
+              id="update-word-transliteration"
+              placeholder="Enter phonetic/romanized representation"
+              type="text"
+            />
+            <div *ngIf="wordForm.get('transliteration')?.invalid && wordForm.get('transliteration')?.touched"
+                 class="error-text">
+              <span *ngIf="wordForm.get('transliteration')?.errors?.['maxlength']">Transliteration must not exceed 255 characters</span>
+            </div>
+            <small class="form-hint">A phonetic or romanized representation of the word</small>
+          </div>
+
+          <!-- Part of Speech -->
+          <div class="form-group">
+            <label for="update-word-part-of-speech">Part of Speech</label>
+            <select
+              class="form-control"
+              formControlName="partOfSpeech"
+              id="update-word-part-of-speech"
+            >
+              <option *ngFor="let option of partOfSpeechOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+            <small class="form-hint">Type of the word (e.g., noun, verb, adjective)</small>
+          </div>
+
+          <!-- Translations -->
+          <div class="form-group">
+            <label>Translations <span class="required">*</span></label>
+            <div class="translations-container" formArrayName="translations">
+              <div *ngFor="let translation of translations.controls; let i = index" class="translation-item">
+                <input
+                  [class.invalid]="translation.invalid && translation.touched"
+                  [formControlName]="i"
+                  class="form-control"
+                  placeholder="Enter translation"
+                  type="text"
+                />
+                <button
+                  (click)="removeTranslation(i)"
+                  [disabled]="translations.length === 1"
+                  class="btn-remove"
+                  title="Remove translation"
+                  type="button"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                  </svg>
+                </button>
+                <div *ngIf="translation.invalid && translation.touched" class="error-text">
+                  <span *ngIf="translation.errors?.['required']">Translation is required</span>
+                  <span *ngIf="translation.errors?.['maxlength']">Translation must not exceed 255 characters</span>
+                </div>
+              </div>
+            </div>
+            <button (click)="addTranslation()" class="btn-add-translation" type="button">
+              <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              Add Translation
+            </button>
+            <small class="form-hint">At least one translation is required</small>
+          </div>
+
+          <!-- Context -->
+          <div class="form-group">
+            <label for="update-word-context">Context</label>
+            <textarea
+              [class.invalid]="wordForm.get('context')?.invalid && wordForm.get('context')?.touched"
+              class="form-control"
+              formControlName="context"
+              id="update-word-context"
+              placeholder="Enter context or example usage"
+              rows="3"
+            ></textarea>
+            <div *ngIf="wordForm.get('context')?.invalid && wordForm.get('context')?.touched" class="error-text">
+                <span
+                  *ngIf="wordForm.get('context')?.errors?.['maxlength']">Context must not exceed 500 characters</span>
+            </div>
+            <small class="form-hint">Example sentences or usage context</small>
+          </div>
+
+          <!-- Notes -->
+          <div class="form-group">
+            <label for="update-word-notes">Notes</label>
+            <textarea
+              [class.invalid]="wordForm.get('notes')?.invalid && wordForm.get('notes')?.touched"
+              class="form-control"
+              formControlName="notes"
+              id="update-word-notes"
+              placeholder="Enter additional notes"
+              rows="4"
+            ></textarea>
+            <div *ngIf="wordForm.get('notes')?.invalid && wordForm.get('notes')?.touched" class="error-text">
+              <span *ngIf="wordForm.get('notes')?.errors?.['maxlength']">Notes must not exceed 1000 characters</span>
+            </div>
+            <small class="form-hint">Additional notes or remarks about this word</small>
+          </div>
+
+          <div class="form-actions">
+            <button (click)="closeUpdateWordForm()" [disabled]="updatingWord()" class="btn-secondary" type="button">
+              Cancel
+            </button>
+            <button [disabled]="wordForm.invalid || updatingWord()" class="btn-primary" type="submit">
+              <span *ngIf="!updatingWord()">Update Word</span>
+              <span *ngIf="updatingWord()">Updating...</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Update Chapter Form Modal -->
+    <div (click)="closeUpdateChapterForm()" *ngIf="showUpdateChapterForm()" class="modal-overlay">
+      <div (click)="$event.stopPropagation()" class="modal-content">
+        <div class="modal-header">
+          <h2>Update Chapter</h2>
+          <button (click)="closeUpdateChapterForm()" class="btn-close" title="Close">
+            <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <form (ngSubmit)="updateChapterSubmit()" [formGroup]="chapterForm" class="chapter-form">
+          <!-- General error message -->
+          <div *ngIf="updateChapterError()" class="alert-error">
+            {{ updateChapterError() }}
+          </div>
+
+          <!-- Title -->
+          <div class="form-group">
+            <label class="form-label" for="update-chapter-title">
+              Title <span class="required">*</span>
+            </label>
+            <input
+              [class.invalid]="chapterForm.get('title')?.invalid && chapterForm.get('title')?.touched"
+              class="form-control"
+              formControlName="title"
+              id="update-chapter-title"
+              placeholder="Enter chapter title"
+              type="text"
+            />
+            <small class="form-hint">A descriptive name for your chapter</small>
+            <div *ngIf="chapterForm.get('title')?.invalid && chapterForm.get('title')?.touched" class="error-text">
+              <span *ngIf="chapterForm.get('title')?.errors?.['required']">Title is required</span>
+              <span *ngIf="chapterForm.get('title')?.errors?.['maxlength']">Title must not exceed 255 characters</span>
+            </div>
+          </div>
+
+          <!-- Order Index -->
+          <div class="form-group">
+            <label class="form-label" for="update-chapter-order">
+              Order Index <span class="required">*</span>
+            </label>
+            <input
+              [class.invalid]="chapterForm.get('orderIndex')?.invalid && chapterForm.get('orderIndex')?.touched"
+              class="form-control"
+              formControlName="orderIndex"
+              id="update-chapter-order"
+              min="0"
+              type="number"
+            />
+            <small class="form-hint">Position of this chapter in the deck</small>
+            <div *ngIf="chapterForm.get('orderIndex')?.invalid && chapterForm.get('orderIndex')?.touched"
+                 class="error-text">
+              <span *ngIf="chapterForm.get('orderIndex')?.errors?.['required']">Order index is required</span>
+              <span *ngIf="chapterForm.get('orderIndex')?.errors?.['min']">Order index must be at least 0</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button (click)="closeUpdateChapterForm()" [disabled]="updatingChapter()" class="btn-secondary"
+                    type="button">
+              Cancel
+            </button>
+            <button [disabled]="chapterForm.invalid || updatingChapter()" class="btn-primary" type="submit">
+              <span *ngIf="!updatingChapter()">Update Chapter</span>
+              <span *ngIf="updatingChapter()">Updating...</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Update Deck Form Modal -->
+    <div (click)="closeUpdateDeckForm()" *ngIf="showUpdateDeckForm()" class="modal-overlay">
+      <div (click)="$event.stopPropagation()" class="modal-content">
+        <div class="modal-header">
+          <h2>Update Deck</h2>
+          <button (click)="closeUpdateDeckForm()" class="btn-close" title="Close">
+            <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <form (ngSubmit)="updateDeckSubmit()" [formGroup]="deckForm" class="deck-form">
+          <!-- General error message -->
+          <div *ngIf="updateDeckError()" class="alert-error">
+            {{ updateDeckError() }}
+          </div>
+
+          <!-- Title -->
+          <div class="form-group">
+            <label class="form-label" for="update-deck-title">
+              Title <span class="required">*</span>
+            </label>
+            <input
+              [class.invalid]="deckForm.get('title')?.invalid && deckForm.get('title')?.touched"
+              class="form-control"
+              formControlName="title"
+              id="update-deck-title"
+              placeholder="Enter deck title"
+              type="text"
+            />
+            <small class="form-hint">A descriptive name for your deck</small>
+            <div *ngIf="deckForm.get('title')?.invalid && deckForm.get('title')?.touched" class="error-text">
+              <span *ngIf="deckForm.get('title')?.errors?.['required']">Title is required</span>
+              <span *ngIf="deckForm.get('title')?.errors?.['maxlength']">Title must not exceed 255 characters</span>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="form-group">
+            <label class="form-label" for="update-deck-description">
+              Description
+            </label>
+            <textarea
+              [class.invalid]="deckForm.get('description')?.invalid && deckForm.get('description')?.touched"
+              class="form-control"
+              formControlName="description"
+              id="update-deck-description"
+              placeholder="Enter deck description"
+              rows="3"
+            ></textarea>
+            <small class="form-hint">Optional description of your deck</small>
+            <div *ngIf="deckForm.get('description')?.invalid && deckForm.get('description')?.touched"
+                 class="error-text">
+              <span *ngIf="deckForm.get('description')?.errors?.['maxlength']">Description must not exceed 1000 characters</span>
+            </div>
+          </div>
+
+          <!-- Language -->
+          <div class="form-group">
+            <label class="form-label" for="update-deck-language">
+              Language <span class="required">*</span>
+            </label>
+            <select
+              [class.invalid]="deckForm.get('language')?.invalid && deckForm.get('language')?.touched"
+              class="form-control"
+              formControlName="language"
+              id="update-deck-language"
+            >
+              <option value="">Select a language</option>
+              <option value="DEU">Deutsch</option>
+              <option value="ENG">English</option>
+              <option value="FRA">Français</option>
+              <option value="SPA">Español</option>
+              <option value="ITA">Italiano</option>
+              <option value="CHI">中文</option>
+              <option value="JPN">日本語</option>
+              <option value="KOR">한국어</option>
+              <option value="RUS">Русский</option>
+              <option value="ARA">العربية</option>
+            </select>
+            <small class="form-hint">Primary language of the vocabulary</small>
+            <div *ngIf="deckForm.get('language')?.invalid && deckForm.get('language')?.touched" class="error-text">
+              <span *ngIf="deckForm.get('language')?.errors?.['required']">Language is required</span>
+            </div>
+          </div>
+
+          <!-- Is Shared -->
+          <div class="form-group">
+            <label class="form-label checkbox-label">
+              <input
+                formControlName="isShared"
+                type="checkbox"
+              />
+              <span>Make this deck shared</span>
+            </label>
+            <small class="form-hint">Shared decks are visible to other users</small>
+          </div>
+
+          <div class="form-actions">
+            <button (click)="closeUpdateDeckForm()" [disabled]="updatingDeck()" class="btn-secondary" type="button">
+              Cancel
+            </button>
+            <button [disabled]="deckForm.invalid || updatingDeck()" class="btn-primary" type="submit">
+              <span *ngIf="!updatingDeck()">Update Deck</span>
+              <span *ngIf="updatingDeck()">Updating...</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- Chapters Section -->
     <div class="chapters-section">
       <div class="section-header">
@@ -336,8 +700,39 @@
             <div (click)="openChapter(chapter.id)" class="chapter-content">
               <div class="chapter-header">
                 <h3>{{ chapter.title }}</h3>
-                <span class="chapter-order">{{ chapter.orderIndex }}</span>
+                <div (click)="$event.stopPropagation()" class="chapter-actions">
+                  <button (click)="toggleChapterContextMenu($event, chapter.id!)" *ngIf="canEdit()" class="btn-icon"
+                          title="Chapter Settings">
+                    <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="12" cy="12" r="1"/>
+                      <circle cx="12" cy="5" r="1"/>
+                      <circle cx="12" cy="19" r="1"/>
+                    </svg>
+                  </button>
+                  <span class="chapter-order">{{ chapter.orderIndex }}</span>
+                </div>
               </div>
+
+              <!-- Chapter Context Menu -->
+              <div
+                (click)="$event.stopPropagation()"
+                *ngIf="activeChapterContextMenu() === chapter.id && canEdit()"
+                class="context-menu">
+                <div (click)="editChapter(chapter)" class="context-menu-item">
+                  <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                  Update Chapter
+                </div>
+                <div (click)="deleteChapter(chapter)" class="context-menu-item context-menu-item-danger">
+                  <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                  Delete Chapter
+                </div>
+              </div>
+
               <div class="chapter-stats">
                 <span class="word-count">
                   <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

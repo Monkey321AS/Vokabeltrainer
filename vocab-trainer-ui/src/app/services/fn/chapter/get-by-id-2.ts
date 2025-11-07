@@ -9,12 +9,12 @@ import { RequestBuilder } from '../../request-builder';
 
 import { ChapterResponseDto } from '../../models/chapter-response-dto';
 
-export interface GetById1$Params {
+export interface GetById2$Params {
   'chapter-id': number;
 }
 
-export function getById1(http: HttpClient, rootUrl: string, params: GetById1$Params, context?: HttpContext): Observable<StrictHttpResponse<ChapterResponseDto>> {
-  const rb = new RequestBuilder(rootUrl, getById1.PATH, 'get');
+export function getById2(http: HttpClient, rootUrl: string, params: GetById2$Params, context?: HttpContext): Observable<StrictHttpResponse<ChapterResponseDto>> {
+  const rb = new RequestBuilder(rootUrl, getById2.PATH, 'get');
   if (params) {
     rb.path('chapter-id', params['chapter-id'], {});
   }
@@ -29,4 +29,4 @@ export function getById1(http: HttpClient, rootUrl: string, params: GetById1$Par
   );
 }
 
-getById1.PATH = '/chapter/{chapter-id}';
+getById2.PATH = '/chapter/{chapter-id}';

@@ -9,12 +9,12 @@ import { RequestBuilder } from '../../request-builder';
 
 import { DeckResponseDto } from '../../models/deck-response-dto';
 
-export interface GetById2$Params {
+export interface GetById1$Params {
   'deck-id': number;
 }
 
-export function getById2(http: HttpClient, rootUrl: string, params: GetById2$Params, context?: HttpContext): Observable<StrictHttpResponse<DeckResponseDto>> {
-  const rb = new RequestBuilder(rootUrl, getById2.PATH, 'get');
+export function getById1(http: HttpClient, rootUrl: string, params: GetById1$Params, context?: HttpContext): Observable<StrictHttpResponse<DeckResponseDto>> {
+  const rb = new RequestBuilder(rootUrl, getById1.PATH, 'get');
   if (params) {
     rb.path('deck-id', params['deck-id'], {});
   }
@@ -29,4 +29,4 @@ export function getById2(http: HttpClient, rootUrl: string, params: GetById2$Par
   );
 }
 
-getById2.PATH = '/deck/{deck-id}';
+getById1.PATH = '/deck/{deck-id}';

@@ -3,10 +3,12 @@ package com.aschmid.vocabtrainer.deck;
 import com.aschmid.vocabtrainer.chapter.Chapter;
 import com.aschmid.vocabtrainer.chapter.ChapterRepository;
 import com.aschmid.vocabtrainer.chapter.word.ChapterWordRepository;
+import com.aschmid.vocabtrainer.common.LanguageCode;
 import com.aschmid.vocabtrainer.common.PageResponse;
 import com.aschmid.vocabtrainer.deck.dto.DeckMapper;
 import com.aschmid.vocabtrainer.deck.dto.DeckRequestDto;
 import com.aschmid.vocabtrainer.deck.dto.DeckResponseDto;
+import com.aschmid.vocabtrainer.deck.dto.DeckUpdateRequestDto;
 import com.aschmid.vocabtrainer.deck.userpermission.DeckUserPermission;
 import com.aschmid.vocabtrainer.deck.userpermission.DeckUserPermissionRepository;
 import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionMapper;
@@ -52,6 +54,35 @@ public class DeckService {
   public Long save(DeckRequestDto request) {
     Deck deck = deckMapper.toDeck(request);
     return deckRepository.save(deck).getId();
+  }
+
+  @Transactional
+  public void update(Long id, DeckUpdateRequestDto request, Authentication authentication) {
+    // Check if user has permission to update (owner or editor)
+    if (!permissionService.canEditDeck(id, authentication)) {
+      throw new SecurityException("You do not have permission to update this deck");
+    }
+
+    Deck deck = deckRepository.findById(id)
+        .orElseThrow(() -> new EntityNotFoundException("Deck not found with id: " + id));
+
+    // Update deck properties
+    deck.setTitle(request.title());
+    deck.setDescription(request.description());
+
+    // Convert String to LanguageCode
+    try {
+      LanguageCode languageCode = LanguageCode.valueOf(request.language().toUpperCase());
+      deck.setLanguage(languageCode);
+    } catch (IllegalArgumentException e) {
+      throw new IllegalArgumentException("Invalid language code: " + request.language());
+    }
+
+    if (request.isShared() != null) {
+      deck.setIsShared(request.isShared());
+    }
+
+    deckRepository.save(deck);
   }
 
   public DeckResponseDto getById(Long id) {

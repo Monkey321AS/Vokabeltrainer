@@ -5,12 +5,15 @@ import {HttpClient} from '@angular/common/http';
 import {ApiConfiguration} from '../../services/api-configuration';
 import {ChapterResponseDto, DeckResponseDto, WordResponseDto} from '../../services/models';
 import {lastValueFrom} from 'rxjs';
-import {getById2} from '../../services/fn/deck/get-by-id-2';
+import {getById1} from '../../services/fn/deck/get-by-id-1';
 import {findChaptersByDeck} from '../../services/fn/chapter/find-chapters-by-deck';
 import {findUnassignedWordsByDeck} from '../../services/fn/word/find-unassigned-words-by-deck';
 import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {createChapter} from '../../services/fn/chapter/create-chapter';
+import {updateChapter} from '../../services/fn/chapter/update-chapter';
 import {createWord} from '../../services/fn/word/create-word';
+import {updateWord} from '../../services/fn/word/update-word';
+import {updateDeck} from '../../services/fn/deck/update-deck';
 import {getAllTranslationsByWordId} from '../../services/fn/word-translation/get-all-translations-by-word-id';
 import {addWordToChapter} from '../../services/fn/chapter/add-word-to-chapter';
 import {getChaptersByWord} from '../../services/fn/chapter/get-chapters-by-word';
@@ -64,10 +67,29 @@ export class DeckDetailComponent implements OnInit {
   savingWord = signal(false);
   wordError = signal<string | null>(null);
 
+  // Update Word Modal
+  showUpdateWordForm = signal(false);
+  selectedWordForUpdate = signal<WordWithTranslations | null>(null);
+  updatingWord = signal(false);
+  updateWordError = signal<string | null>(null);
+
+  // Update Chapter Modal
+  showUpdateChapterForm = signal(false);
+  selectedChapterForUpdate = signal<ChapterResponseDto | null>(null);
+  updatingChapter = signal(false);
+  updateChapterError = signal<string | null>(null);
+
+  // Update Deck Modal
+  showUpdateDeckForm = signal(false);
+  deckForm: FormGroup;
+  updatingDeck = signal(false);
+  updateDeckError = signal<string | null>(null);
+
   assigningWord = signal(false);
 
   // Context Menu
   activeContextMenu = signal<number | null>(null);
+  activeChapterContextMenu = signal<number | null>(null);
 
   // Chapter Assignment Modal
   showChapterModal = signal(false);
@@ -124,6 +146,13 @@ export class DeckDetailComponent implements OnInit {
       notes: ['', [Validators.maxLength(1000)]],
       translations: this.fb.array([this.createTranslationControl()])
     });
+
+    this.deckForm = this.fb.group({
+      title: ['', [Validators.required, Validators.minLength(1), Validators.maxLength(255)]],
+      description: ['', [Validators.maxLength(1000)]],
+      language: ['', [Validators.required]],
+      isShared: [false]
+    });
   }
 
   get isDragDisabled(): boolean {
@@ -146,6 +175,7 @@ export class DeckDetailComponent implements OnInit {
     // Close context menus when clicking outside
     document.addEventListener('click', () => {
       this.activeContextMenu.set(null);
+      this.activeChapterContextMenu.set(null);
       this.showSettingsMenu.set(false);
     });
   }
@@ -160,7 +190,7 @@ export class DeckDetailComponent implements OnInit {
       // Load deck, chapters, unassigned words, and user permission in parallel
       const [deckResponse, chaptersResponse, unassignedWordsResponse, permissionResponse] = await Promise.all([
         lastValueFrom(
-          getById2(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
+          getById1(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
         ),
         lastValueFrom(
           findChaptersByDeck(this.http, this.apiConfig.rootUrl, {'deck-id': this.deckId})
@@ -236,8 +266,18 @@ export class DeckDetailComponent implements OnInit {
 
   updateDeck() {
     this.showSettingsMenu.set(false);
-    // TODO: Navigate to edit deck
-    console.log('Update deck:', this.deckId);
+    if (!this.deck()) return;
+
+    // Populate form with current deck data
+    this.deckForm.patchValue({
+      title: this.deck()?.title || '',
+      description: this.deck()?.description || '',
+      language: this.deck()?.language || '',
+      isShared: this.deck()?.isShared || false
+    });
+
+    this.updateDeckError.set(null);
+    this.showUpdateDeckForm.set(true);
   }
 
   deleteDeck() {
@@ -536,8 +576,108 @@ export class DeckDetailComponent implements OnInit {
 
   editWord(wordId: number) {
     this.activeContextMenu.set(null);
-    // TODO: Implement edit word functionality
-    console.log('Edit word:', wordId);
+    const word = this.unassignedWords().find(w => w.id === wordId);
+    if (!word) return;
+
+    this.selectedWordForUpdate.set(word);
+
+    // Populate form with current word data
+    this.wordForm.patchValue({
+      baseForm: word.baseForm || '',
+      scriptForm: word.scriptForm || '',
+      transliteration: word.transliteration || '',
+      partOfSpeech: word.partOfSpeech || '',
+      context: '',
+      notes: word.notes || ''
+    });
+
+    // Populate translations
+    this.translations.clear();
+    if (word.translations && word.translations.length > 0) {
+      word.translations.forEach(translation => {
+        this.translations.push(this.fb.control(translation, [Validators.required, Validators.minLength(1), Validators.maxLength(255)]));
+      });
+    } else {
+      this.translations.push(this.createTranslationControl());
+    }
+
+    this.updateWordError.set(null);
+    this.showUpdateWordForm.set(true);
+  }
+
+  closeUpdateWordForm() {
+    this.showUpdateWordForm.set(false);
+    this.updateWordError.set(null);
+    this.selectedWordForUpdate.set(null);
+    this.wordForm.reset();
+    this.translations.clear();
+    this.translations.push(this.createTranslationControl());
+  }
+
+  async updateWordSubmit() {
+    if (this.wordForm.invalid || !this.selectedWordForUpdate()?.id) {
+      // Mark all fields as touched to show validation errors
+      for (const key of Object.keys(this.wordForm.controls)) {
+        this.wordForm.get(key)?.markAsTouched();
+      }
+      for (const control of this.translations.controls) {
+        control.markAsTouched();
+      }
+      return;
+    }
+
+    try {
+      this.updatingWord.set(true);
+      this.updateWordError.set(null);
+
+      // Filter out empty translations and trim them
+      const translationsArray = this.translations.value
+        .map((t: string) => t.trim())
+        .filter((t: string) => t.length > 0);
+
+      if (translationsArray.length === 0) {
+        this.updateWordError.set('At least one translation is required');
+        this.updatingWord.set(false);
+        return;
+      }
+
+      const wordData = {
+        baseForm: this.wordForm.value.baseForm.trim(),
+        scriptForm: this.wordForm.value.scriptForm?.trim() || undefined,
+        transliteration: this.wordForm.value.transliteration?.trim() || undefined,
+        partOfSpeech: this.wordForm.value.partOfSpeech || undefined,
+        context: this.wordForm.value.context?.trim() || undefined,
+        notes: this.wordForm.value.notes?.trim() || undefined,
+        translations: translationsArray
+      };
+
+      await lastValueFrom(
+        updateWord(this.http, this.apiConfig.rootUrl, {
+          'word-id': this.selectedWordForUpdate()!.id!,
+          body: wordData
+        })
+      );
+
+      // Reload deck details after successful update
+      await this.loadDeckDetails();
+
+      // Close form and reset
+      this.closeUpdateWordForm();
+
+    } catch (err: any) {
+      console.error('Error updating word:', err);
+
+      // Handle specific error messages from backend
+      if (err.error?.error) {
+        this.updateWordError.set(err.error.error);
+      } else if (err.error?.message) {
+        this.updateWordError.set(err.error.message);
+      } else {
+        this.updateWordError.set('Word could not be updated. Please try again.');
+      }
+    } finally {
+      this.updatingWord.set(false);
+    }
   }
 
   deleteWord(word: WordWithTranslations) {
@@ -653,6 +793,142 @@ export class DeckDetailComponent implements OnInit {
       event.target.checked = !isChecked;
     } finally {
       this.assigningChapter.set(false);
+    }
+  }
+
+  closeUpdateDeckForm() {
+    this.showUpdateDeckForm.set(false);
+    this.updateDeckError.set(null);
+    this.deckForm.reset();
+  }
+
+  async updateDeckSubmit() {
+    if (this.deckForm.invalid || !this.deckId) {
+      // Mark all fields as touched to show validation errors
+      for (const key of Object.keys(this.deckForm.controls)) {
+        this.deckForm.get(key)?.markAsTouched();
+      }
+      return;
+    }
+
+    try {
+      this.updatingDeck.set(true);
+      this.updateDeckError.set(null);
+
+      const deckData = {
+        title: this.deckForm.value.title.trim(),
+        description: this.deckForm.value.description?.trim() || undefined,
+        language: this.deckForm.value.language,
+        isShared: this.deckForm.value.isShared
+      };
+
+      await lastValueFrom(
+        updateDeck(this.http, this.apiConfig.rootUrl, {
+          'deck-id': this.deckId,
+          body: deckData
+        })
+      );
+
+      // Reload deck details after successful update
+      await this.loadDeckDetails();
+
+      // Close form
+      this.closeUpdateDeckForm();
+
+    } catch (err: any) {
+      console.error('Error updating deck:', err);
+
+      if (err.error?.error) {
+        this.updateDeckError.set(err.error.error);
+      } else if (err.error?.message) {
+        this.updateDeckError.set(err.error.message);
+      } else {
+        this.updateDeckError.set('Deck could not be updated. Please try again.');
+      }
+    } finally {
+      this.updatingDeck.set(false);
+    }
+  }
+
+  editChapter(chapter: ChapterResponseDto) {
+    this.activeChapterContextMenu.set(null);
+    this.selectedChapterForUpdate.set(chapter);
+
+    // Populate form with current chapter data
+    this.chapterForm.patchValue({
+      title: chapter.title || '',
+      orderIndex: chapter.orderIndex || 1
+    });
+
+    this.updateChapterError.set(null);
+    this.showUpdateChapterForm.set(true);
+  }
+
+  toggleChapterContextMenu(event: Event, chapterId: number) {
+    event.stopPropagation();
+    if (this.activeChapterContextMenu() === chapterId) {
+      this.activeChapterContextMenu.set(null);
+    } else {
+      this.activeChapterContextMenu.set(chapterId);
+    }
+  }
+
+  deleteChapter(chapter: ChapterResponseDto) {
+    this.activeChapterContextMenu.set(null);
+    // TODO: Implement delete chapter
+    console.log('Delete chapter:', chapter.id);
+  }
+
+  closeUpdateChapterForm() {
+    this.showUpdateChapterForm.set(false);
+    this.updateChapterError.set(null);
+    this.selectedChapterForUpdate.set(null);
+    this.chapterForm.reset();
+  }
+
+  async updateChapterSubmit() {
+    if (this.chapterForm.invalid || !this.selectedChapterForUpdate()?.id) {
+      // Mark all fields as touched to show validation errors
+      for (const key of Object.keys(this.chapterForm.controls)) {
+        this.chapterForm.get(key)?.markAsTouched();
+      }
+      return;
+    }
+
+    try {
+      this.updatingChapter.set(true);
+      this.updateChapterError.set(null);
+
+      const chapterData = {
+        title: this.chapterForm.value.title.trim(),
+        orderIndex: this.chapterForm.value.orderIndex
+      };
+
+      await lastValueFrom(
+        updateChapter(this.http, this.apiConfig.rootUrl, {
+          'chapter-id': this.selectedChapterForUpdate()!.id!,
+          body: chapterData
+        })
+      );
+
+      // Reload deck details after successful update
+      await this.loadDeckDetails();
+
+      // Close form
+      this.closeUpdateChapterForm();
+
+    } catch (err: any) {
+      console.error('Error updating chapter:', err);
+
+      if (err.error?.error) {
+        this.updateChapterError.set(err.error.error);
+      } else if (err.error?.message) {
+        this.updateChapterError.set(err.error.message);
+      } else {
+        this.updateChapterError.set('Chapter could not be updated. Please try again.');
+      }
+    } finally {
+      this.updatingChapter.set(false);
     }
   }
 

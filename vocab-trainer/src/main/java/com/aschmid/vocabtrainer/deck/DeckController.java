@@ -3,6 +3,7 @@ package com.aschmid.vocabtrainer.deck;
 import com.aschmid.vocabtrainer.common.PageResponse;
 import com.aschmid.vocabtrainer.deck.dto.DeckRequestDto;
 import com.aschmid.vocabtrainer.deck.dto.DeckResponseDto;
+import com.aschmid.vocabtrainer.deck.dto.DeckUpdateRequestDto;
 import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionRequestDto;
 import com.aschmid.vocabtrainer.deck.userpermission.dto.DeckUserPermissionUpdateRequestDto;
 import com.aschmid.vocabtrainer.exceptionHandler.ExceptionResponse;
@@ -65,6 +66,33 @@ public class DeckController {
   @GetMapping("{deck-id}")
   public ResponseEntity<DeckResponseDto> getById(@PathVariable("deck-id") Long id) {
     return ResponseEntity.ok(service.getById(id));
+  }
+
+  @Operation(summary = "Update a deck")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Deck successfully updated"),
+      @ApiResponse(responseCode = "400", description = """
+          Invalid input data. Possible validation errors:
+          - 201: title is required and must not be blank
+          - 202: language is required and must not be blank""",
+          content = @Content(
+              schema = @Schema(implementation = ExceptionResponse.class),
+              examples = @ExampleObject(value = "{\"validationErrors\": [\"201\", \"202\"]}"))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "403",
+          description = "No permission to update this deck. Only owners and editors can update decks.",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Deck not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @PutMapping("{deck-id}")
+  public ResponseEntity<Void> updateDeck(
+      @PathVariable("deck-id") Long id,
+      @Valid @RequestBody DeckUpdateRequestDto request,
+      Authentication authentication) {
+    service.update(id, request, authentication);
+    return ResponseEntity.ok().build();
   }
 
   @Operation(summary = "Find all decks with pagination")
