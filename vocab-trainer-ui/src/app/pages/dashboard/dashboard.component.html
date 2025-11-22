@@ -1,20 +1,19 @@
+<app-navbar title="Vocab-Trainer"></app-navbar>
+
 <div class="dashboard-container">
-  <!-- Header -->
-  <header class="dashboard-header">
-    <div class="header-content">
-      <div class="welcome-section">
-        <h1 class="welcome-title">Welcome back, {{ userName() }}!</h1>
-        <p class="welcome-subtitle">Ready to learn some vocabulary?</p>
-      </div>
-      <button (click)="logout()" class="btn-logout">
-        <i class="fas fa-sign-out-alt"></i>
-        Logout
-      </button>
-    </div>
-  </header>
 
   <!-- Main Content -->
   <main class="dashboard-main">
+    <section class="dashboard-hero">
+      <div class="hero-text">
+        <p class="hero-eyebrow">Overview</p>
+        <h1>Welcome back, {{ userName() || 'Learner' }}</h1>
+        <p class="hero-subtitle">
+          Manage your decks, chapters and words from one place and keep track of your learning progress.
+        </p>
+      </div>
+    </section>
+
     <!-- Decks Section -->
     <section class="decks-section">
       <div class="section-header">

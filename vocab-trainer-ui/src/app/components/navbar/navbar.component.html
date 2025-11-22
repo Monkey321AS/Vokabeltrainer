@@ -1,0 +1,42 @@
+<nav (click)="closeMenu()" class="navbar">
+  <div class="navbar-content">
+    <h1 class="navbar-title">{{ title }}</h1>
+
+    <div class="navbar-right">
+      <button (click)="toggleMenu($event)" [attr.aria-expanded]="showMenu()" class="hamburger-btn">
+        <span class="hamburger-icon">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+
+      <div (click)="$event.stopPropagation()" [class.show]="showMenu()" class="menu-dropdown">
+        <div class="menu-header">
+          <span class="menu-user-name">{{ userName }}</span>
+        </div>
+        <ul class="menu-list">
+          <li>
+            <button (click)="goToProfile()" class="menu-item">
+              <svg fill="none" height="20" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+              <span>User profile</span>
+            </button>
+          </li>
+          <li>
+            <button (click)="logout()" class="menu-item logout">
+              <svg fill="none" height="20" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" x2="9" y1="12" y2="12"></line>
+              </svg>
+              <span>Log out</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</nav>

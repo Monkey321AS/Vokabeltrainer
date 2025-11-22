@@ -22,6 +22,7 @@ import {CdkDrag, CdkDragDrop, CdkDragPlaceholder, CdkDropList} from '@angular/cd
 import {getMyPermissionForDeck} from '../../services/fn/deck/get-my-permission-for-deck';
 import {deleteDeck} from '../../services/fn/deck/delete-deck';
 import {deleteWord} from '../../services/fn/word/delete-word';
+import {NavbarComponent} from '../../components/navbar/navbar.component';
 
 interface WordTranslationResponse {
   id?: number;
@@ -39,7 +40,7 @@ interface WordWithTranslations extends WordResponseDto {
 @Component({
   selector: 'app-deck-detail',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, CdkDropList, CdkDrag, CdkDragPlaceholder],
+  imports: [CommonModule, ReactiveFormsModule, CdkDropList, CdkDrag, CdkDragPlaceholder, NavbarComponent],
   templateUrl: './deck-detail.component.html',
   styleUrl: './deck-detail.component.scss'
 })

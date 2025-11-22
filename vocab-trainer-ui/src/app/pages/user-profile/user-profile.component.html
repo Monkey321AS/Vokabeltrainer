@@ -1,0 +1,48 @@
+<app-navbar title="User"></app-navbar>
+
+<div class="profile-page">
+  <section class="profile-hero">
+    <div class="hero-avatar">
+      <svg fill="none" height="72" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="72">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+    </div>
+    <div class="hero-text">
+      <p class="hero-eyebrow">Account</p>
+      <h1>{{ fullName || 'User' }}</h1>
+      <p class="hero-username">@{{ username() || 'unknown' }}</p>
+    </div>
+  </section>
+
+  <section class="profile-card">
+    <div class="section-header">
+      <h2>User Information</h2>
+      <button (click)="goBack()" class="btn-secondary">
+        <svg fill="none" height="20" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Back to dashboard
+      </button>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item">
+        <label>Username</label>
+        <p>{{ username() || 'Not available' }}</p>
+      </div>
+      <div class="info-item">
+        <label>Email</label>
+        <p>{{ email() || 'Not available' }}</p>
+      </div>
+      <div class="info-item">
+        <label>First name</label>
+        <p>{{ firstName() || 'Not available' }}</p>
+      </div>
+      <div class="info-item">
+        <label>Last name</label>
+        <p>{{ lastName() || 'Not available' }}</p>
+      </div>
+    </div>
+  </section>
+</div>

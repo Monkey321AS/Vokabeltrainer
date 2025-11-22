@@ -1,3 +1,5 @@
+<app-navbar [title]="chapter()?.title || 'Chapter'"></app-navbar>
+
 <div class="chapter-view-container">
   <!-- Loading State -->
   <div *ngIf="loading()" class="loading">

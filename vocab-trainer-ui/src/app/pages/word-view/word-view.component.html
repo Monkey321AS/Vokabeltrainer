@@ -1,3 +1,5 @@
+<app-navbar [title]="word()?.baseForm || 'Word'"></app-navbar>
+
 <div class="word-view-container">
   <!-- Loading State -->
   <div *ngIf="loading()" class="loading">

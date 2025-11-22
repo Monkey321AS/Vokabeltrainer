@@ -4,6 +4,7 @@ import {CreateDeckComponent} from './pages/create-deck/create-deck.component';
 import {DeckDetailComponent} from './pages/deck-detail/deck-detail.component';
 import {ChapterViewComponent} from './pages/chapter-view/chapter-view.component';
 import {WordViewComponent} from './pages/word-view/word-view.component';
+import {UserProfileComponent} from './pages/user-profile/user-profile.component';
 import {authGuard} from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -15,6 +16,11 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     component: DashboardComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'profile',
+    component: UserProfileComponent,
     canActivate: [authGuard]
   },
   {

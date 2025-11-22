@@ -18,6 +18,7 @@ import {updateChapter} from '../../services/fn/chapter/update-chapter';
 import {deleteWord} from '../../services/fn/word/delete-word';
 import {updateWord} from '../../services/fn/word/update-word';
 import {FormArray, FormBuilder, FormControl, ReactiveFormsModule, Validators} from '@angular/forms';
+import {NavbarComponent} from '../../components/navbar/navbar.component';
 
 interface WordTranslationResponse {
   id?: number;
@@ -35,7 +36,7 @@ interface WordWithTranslations extends WordResponseDto {
 @Component({
   selector: 'app-chapter-view',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, NavbarComponent],
   templateUrl: './chapter-view.component.html',
   styleUrl: './chapter-view.component.scss'
 })

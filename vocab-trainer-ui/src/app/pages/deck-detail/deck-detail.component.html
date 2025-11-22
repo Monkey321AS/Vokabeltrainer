@@ -1,3 +1,5 @@
+<app-navbar [title]="deck()?.title || 'Deck'"></app-navbar>
+
 <div class="deck-detail-container">
   <!-- Loading State -->
   <div *ngIf="loading()" class="loading">
