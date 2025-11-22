@@ -114,5 +114,120 @@
         }
       }
     </section>
+
+    <!-- Shared Decks Section -->
+    <section class="decks-section">
+      <div class="section-header">
+        <h2 class="section-title">
+          <i class="fas fa-share-alt"></i>
+          Shared Decks
+        </h2>
+        <div class="shared-search">
+          <i class="fas fa-search"></i>
+          <input (input)="onSharedSearchInput($any($event.target).value)" [value]="sharedSearch" placeholder="Search shared decks"
+                 type="text">
+          <button (click)="applySharedSearch()" class="btn-secondary filter-button">
+            <i class="fas fa-filter"></i>
+            Filter
+          </button>
+        </div>
+      </div>
+
+      @if (sharedLoading()) {
+        <div class="loading-container">
+          <div class="spinner"></div>
+          <p>Loading shared decks...</p>
+        </div>
+      }
+
+      @if (sharedError() && !sharedLoading()) {
+        <div class="error-container">
+          <i class="fas fa-exclamation-triangle"></i>
+          <p>{{ sharedError() }}</p>
+          <button class="btn-secondary" (click)="loadSharedDecks(sharedSearchApplied)">
+            <i class="fas fa-redo"></i>
+            Try Again
+          </button>
+        </div>
+      }
+
+      @if (!sharedLoading() && !sharedError()) {
+        @if (sharedDecks().length > 0) {
+          <div class="decks-grid">
+            @for (deck of sharedDecks(); track deck.id) {
+              <div class="deck-card" (click)="openDeck(deck.id)">
+                <div class="deck-card-header">
+                  <div class="deck-icon">
+                    <i class="fas fa-share-nodes"></i>
+                  </div>
+                  <span class="shared-badge">
+                    <i class="fas fa-globe"></i>
+                    Shared
+                  </span>
+                </div>
+                <div class="deck-card-body">
+                  <h3 class="deck-title">{{ deck.title || 'Untitled Deck' }}</h3>
+                  @if (deck.description) {
+                    <p class="deck-description">{{ deck.description }}</p>
+                  }
+                  <div class="deck-meta">
+                    @if (deck.language) {
+                      <span class="meta-item">
+                        <i class="fas fa-language"></i>
+                        {{ getLanguageName(deck.language) }}
+                      </span>
+                    }
+                    @if (deck.createdBy) {
+                      <span class="meta-item">
+                        <i class="fas fa-user"></i>
+                        {{ getCreatorDisplay(deck.createdBy, deck.createdByUsername) }}
+                      </span>
+                    }
+                  </div>
+                </div>
+                <div class="deck-card-footer">
+                  @if (isDeckAlreadyAdded(deck.id)) {
+                    <span class="view-link added-label">
+                      Already in My Decks
+                      <i class="fas fa-check"></i>
+                    </span>
+                  } @else {
+                    <button class="btn-primary add-button" [disabled]="joiningDeckIds().has(deck.id!)"
+                            (click)="addSharedDeck(deck.id, $event)">
+                      <i class="fas fa-plus"></i>
+                      {{ joiningDeckIds().has(deck.id!) ? 'Adding...' : 'Add to My Decks' }}
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+          <div class="pagination">
+            <button class="btn-secondary" [disabled]="sharedPage() === 0" (click)="changeSharedPage(-1)">
+              <i class="fas fa-arrow-left"></i>
+              Previous
+            </button>
+            <span class="pagination-info">
+              Page {{ sharedPage() + 1 }} of {{ sharedTotalPages() || 1 }}
+              <small>({{ sharedTotalElements() }} decks)</small>
+            </span>
+            <button class="btn-secondary"
+                    [disabled]="sharedTotalPages() === 0 || sharedPage() >= sharedTotalPages() - 1"
+                    (click)="changeSharedPage(1)">
+              Next
+              <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        } @else {
+          <div class="empty-state">
+            <div class="empty-icon">
+              <i class="fas fa-users"></i>
+            </div>
+            <h3>No shared decks found</h3>
+            <p>Try a different search or check back later.</p>
+          </div>
+        }
+      }
+    </section>
   </main>
 </div>

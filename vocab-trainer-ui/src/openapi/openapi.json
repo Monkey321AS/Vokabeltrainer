@@ -985,6 +985,61 @@
         }
       }
     },
+    "/deck/{deck-id}/shared/join": {
+      "post": {
+        "tags": [
+          "Deck"
+        ],
+        "summary": "Add a shared deck to the authenticated user",
+        "operationId": "joinSharedDeck",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deck successfully added to user"
+          },
+          "400": {
+            "description": "Deck is not shared or invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Deck not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/chapter": {
       "get": {
         "tags": [
@@ -1576,15 +1631,46 @@
         "tags": [
           "Deck"
         ],
-        "summary": "Find all shared decks",
+        "summary": "Find paginated shared decks",
+        "description": "Returns shared decks with optional name filter",
         "operationId": "findSharedDecks",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 10
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Shared decks successfully retrieved",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "string"
+                  "$ref": "#/components/schemas/PageResponse"
                 }
               }
             }

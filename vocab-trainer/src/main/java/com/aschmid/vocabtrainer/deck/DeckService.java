@@ -27,9 +27,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -115,9 +117,40 @@ public class DeckService {
         .toList();
   }
 
+  public PageResponse<DeckResponseDto> findSharedDecks(int page, int size, String titleFilter) {
+    Pageable pageable = PageRequest.of(page, size, Sort.by("createdDate").descending());
+    Page<Deck> deckPage;
+    if (titleFilter != null && !titleFilter.isBlank()) {
+      deckPage = deckRepository.findByIsSharedTrueAndTitleContainingIgnoreCase(titleFilter.trim(), pageable);
+    } else {
+      deckPage = deckRepository.findByIsSharedTrue(pageable);
+    }
+    List<DeckResponseDto> deckResponsDtos = deckPage.stream()
+        .map(deckMapper::toDeckResponse)
+        .toList();
+    return new PageResponse<>(
+        deckResponsDtos,
+        deckPage.getNumber(),
+        deckPage.getSize(),
+        deckPage.getTotalElements(),
+        deckPage.getTotalPages(),
+        deckPage.isFirst(),
+        deckPage.isLast()
+    );
+  }
+
+  public List<DeckResponseDto> findSharedDecks(String titleFilter) {
+    if (titleFilter != null && !titleFilter.isBlank()) {
+      return deckRepository.findByIsSharedTrueAndTitleContainingIgnoreCaseOrderByCreatedDateDesc(titleFilter.trim())
+          .stream()
+          .map(deckMapper::toDeckResponse)
+          .toList();
+    }
+    return findSharedDecks();
+  }
+
   public List<DeckResponseDto> findSharedDecks() {
-    List<Deck> decks = deckRepository.findByIsSharedTrueOrderByCreatedDateDesc();
-    return decks.stream()
+    return deckRepository.findByIsSharedTrueOrderByCreatedDateDesc().stream()
         .map(deckMapper::toDeckResponse)
         .toList();
   }
@@ -212,6 +245,28 @@ public class DeckService {
         deckRepository.save(deck);
       }
     }
+  }
+
+  public void addSharedDeckToCurrentUser(Long deckId, Authentication authentication) {
+    String userId = ((org.springframework.security.oauth2.jwt.Jwt) authentication.getPrincipal()).getSubject();
+    Deck deck = deckRepository.findById(deckId)
+        .orElseThrow(() -> new EntityNotFoundException("Deck not found with id: " + deckId));
+    if (!Boolean.TRUE.equals(deck.getIsShared())) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Deck is not shared");
+    }
+    if (permissionService.isOwnerOfDeck(deckId, authentication)) {
+      return;
+    }
+    boolean alreadyHasPermission = deckUserPermissionRepository.findByDeckIdAndUserId(deckId, userId).isPresent();
+    if (alreadyHasPermission) {
+      return;
+    }
+    DeckUserPermission permission = DeckUserPermission.builder()
+        .deck(deck)
+        .userId(userId)
+        .role(DeckRole.VIEWER)
+        .build();
+    deckUserPermissionRepository.save(permission);
   }
 
   @Transactional

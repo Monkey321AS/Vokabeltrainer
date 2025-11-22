@@ -7,13 +7,20 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
+import { PageResponse } from '../../models/page-response';
 
 export interface FindSharedDecks$Params {
+  page?: number;
+  size?: number;
+  search?: string;
 }
 
-export function findSharedDecks(http: HttpClient, rootUrl: string, params?: FindSharedDecks$Params, context?: HttpContext): Observable<StrictHttpResponse<string>> {
+export function findSharedDecks(http: HttpClient, rootUrl: string, params?: FindSharedDecks$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponse>> {
   const rb = new RequestBuilder(rootUrl, findSharedDecks.PATH, 'get');
   if (params) {
+    rb.query('page', params.page, {});
+    rb.query('size', params.size, {});
+    rb.query('search', params.search, {});
   }
 
   return http.request(
@@ -21,7 +28,7 @@ export function findSharedDecks(http: HttpClient, rootUrl: string, params?: Find
   ).pipe(
     filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
     map((r: HttpResponse<any>) => {
-      return r as StrictHttpResponse<string>;
+      return r as StrictHttpResponse<PageResponse>;
     })
   );
 }

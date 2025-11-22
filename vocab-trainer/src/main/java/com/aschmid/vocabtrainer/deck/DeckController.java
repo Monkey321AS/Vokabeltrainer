@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -140,16 +141,37 @@ public class DeckController {
     return ResponseEntity.ok(service.findDecksByUser(userId));
   }
 
-  @Operation(summary = "Find all shared decks")
+  @Operation(summary = "Find paginated shared decks", description = "Returns shared decks with optional name filter")
   @ApiResponses(value = {
       @ApiResponse(responseCode = "200", description = "Shared decks successfully retrieved",
-          content = @Content(schema = @Schema(implementation = List.class))),
+          content = @Content(schema = @Schema(implementation = PageResponse.class))),
       @ApiResponse(responseCode = "401", description = "Not authenticated",
           content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
   })
   @GetMapping("/shared")
-  public ResponseEntity<List<DeckResponseDto>> findSharedDecks() {
-    return ResponseEntity.ok(service.findSharedDecks());
+  public ResponseEntity<PageResponse<DeckResponseDto>> findSharedDecks(
+      @RequestParam(name = "page", defaultValue = "0") int page,
+      @RequestParam(name = "size", defaultValue = "10") int size,
+      @RequestParam(name = "search", required = false) String search) {
+    return ResponseEntity.ok(service.findSharedDecks(page, size, search));
+  }
+
+  @Operation(summary = "Add a shared deck to the authenticated user")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Deck successfully added to user"),
+      @ApiResponse(responseCode = "400", description = "Deck is not shared or invalid request",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Deck not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @PostMapping(value = "/{deck-id}/shared/join", produces = MediaType.APPLICATION_JSON_VALUE)
+  public ResponseEntity<Void> joinSharedDeck(
+      @PathVariable("deck-id") Long deckId,
+      Authentication authentication) {
+    service.addSharedDeckToCurrentUser(deckId, authentication);
+    return ResponseEntity.ok().build();
   }
 
   @Operation(summary = "Find all decks for which a specific user has permissions")

@@ -27,6 +27,8 @@ export type { FindAllDecks$Params } from './fn/deck/find-all-decks';
 export { findAllDecks } from './fn/deck/find-all-decks';
 export type { CreateDeck$Params } from './fn/deck/create-deck';
 export { createDeck } from './fn/deck/create-deck';
+export type { JoinSharedDeck$Params } from './fn/deck/join-shared-deck';
+export { joinSharedDeck } from './fn/deck/join-shared-deck';
 export type { GetMyPermissionForDeck$Params } from './fn/deck/get-my-permission-for-deck';
 export { getMyPermissionForDeck } from './fn/deck/get-my-permission-for-deck';
 export type { FindDecksByUser$Params } from './fn/deck/find-decks-by-user';
