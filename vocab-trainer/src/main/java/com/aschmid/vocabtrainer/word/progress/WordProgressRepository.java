@@ -23,5 +23,20 @@ public interface WordProgressRepository extends JpaRepository<WordProgress, Long
           ".nextReviewDue ASC")
   List<WordProgress> findDueWordsForUser(@Param("userId") String userId, @Param("date") LocalDate date);
 
+  @Query("SELECT wp FROM WordProgress wp WHERE wp.userId = :userId AND wp.word.deck.id = :deckId AND wp" +
+      ".lastReviewed IS NULL ORDER BY wp.word.createdDate ASC")
+  List<WordProgress> findNewWordsByDeck(@Param("userId") String userId, @Param("deckId") Long deckId);
+
+  @Query("SELECT wp FROM WordProgress wp WHERE wp.userId = :userId AND wp.word.deck.id = :deckId AND wp" +
+      ".nextReviewDue <= :date ORDER BY wp.nextReviewDue ASC")
+  List<WordProgress> findDueWordsByDeck(@Param("userId") String userId, @Param("deckId") Long deckId,
+      @Param("date") LocalDate date);
+
+  @Query("SELECT wp FROM WordProgress wp JOIN com.aschmid.vocabtrainer.chapter.word.ChapterWord cw ON cw.word" +
+      ".id = wp.word.id WHERE wp.userId = :userId AND cw.chapter.id = :chapterId AND wp.nextReviewDue <= " +
+      ":date ORDER BY wp.nextReviewDue ASC")
+  List<WordProgress> findDueWordsByChapter(@Param("userId") String userId, @Param("chapterId") Long chapterId,
+      @Param("date") LocalDate date);
+
   void deleteByWordId(Long wordId);
 }
