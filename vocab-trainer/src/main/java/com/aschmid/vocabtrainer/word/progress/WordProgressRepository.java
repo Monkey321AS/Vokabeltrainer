@@ -38,5 +38,9 @@ public interface WordProgressRepository extends JpaRepository<WordProgress, Long
   List<WordProgress> findDueWordsByChapter(@Param("userId") String userId, @Param("chapterId") Long chapterId,
       @Param("date") LocalDate date);
 
+  @Query("SELECT wp FROM WordProgress wp WHERE wp.userId = :userId AND wp.word.deck.id = :deckId ORDER BY wp" +
+      ".lastReviewed ASC NULLS FIRST, wp.word.createdDate ASC")
+  List<WordProgress> findAllWordsByDeck(@Param("userId") String userId, @Param("deckId") Long deckId);
+
   void deleteByWordId(Long wordId);
 }

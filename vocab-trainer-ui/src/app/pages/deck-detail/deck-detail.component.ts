@@ -23,6 +23,7 @@ import {getMyPermissionForDeck} from '../../services/fn/deck/get-my-permission-f
 import {deleteDeck} from '../../services/fn/deck/delete-deck';
 import {deleteWord} from '../../services/fn/word/delete-word';
 import {NavbarComponent} from '../../components/navbar/navbar.component';
+import {getDueWordsCount} from '../../services/fn/word-progress/get-due-words-count';
 
 interface WordTranslationResponse {
   id?: number;
@@ -109,6 +110,10 @@ export class DeckDetailComponent implements OnInit {
   showDeleteWordModal = signal(false);
   selectedWordForDeletion = signal<WordWithTranslations | null>(null);
   deletingWord = signal(false);
+
+  // Review Card
+  dueWordsCount = signal<number>(0);
+  loadingReviewData = signal(false);
 
   partOfSpeechOptions = [
     {value: '', label: 'Select Part of Speech'},
@@ -240,12 +245,63 @@ export class DeckDetailComponent implements OnInit {
 
       this.unassignedWords.set(wordsWithTranslations);
 
+      // Don't automatically load review data to avoid 404 errors
+      // The buttons will work regardless of the count display
+
     } catch (err: any) {
       console.error('Error loading deck details:', err);
       this.error.set('Deck details could not be loaded. Please try again later.');
     } finally {
       this.loading.set(false);
     }
+  }
+
+
+  async loadReviewData() {
+    if (!this.deckId) return;
+
+    this.loadingReviewData.set(true);
+
+    // Use the due-count endpoint to get the exact count
+    getDueWordsCount(this.http, this.apiConfig.rootUrl)
+      .subscribe({
+        next: (response) => {
+          this.dueWordsCount.set(response.body?.count || 0);
+          this.loadingReviewData.set(false);
+        },
+        error: (err) => {
+          console.error('Error loading review count:', err);
+          this.dueWordsCount.set(0);
+          this.loadingReviewData.set(false);
+        }
+      });
+  }
+
+  startReview() {
+    if (!this.deckId) return;
+
+    // TODO: Navigate to review page when implemented
+    // For now, show alert with the endpoint that would be called
+    alert(`Review mode for deck ${this.deckId}\nEndpoint: GET /word-progress/deck/${this.deckId}/next-review`);
+    console.log('Review endpoint:', `GET /word-progress/deck/${this.deckId}/next-review`);
+  }
+
+  startLearning() {
+    if (!this.deckId) return;
+
+    // TODO: Navigate to learning page when implemented
+    // For now, show alert with the endpoint that would be called
+    alert(`Learn mode for deck ${this.deckId}\nEndpoint: GET /word-progress/deck/${this.deckId}/new`);
+    console.log('Learn endpoint:', `GET /word-progress/deck/${this.deckId}/new`);
+  }
+
+  startPractice() {
+    if (!this.deckId) return;
+
+    // TODO: Navigate to practice page when implemented
+    // For now, show alert with the endpoint that would be called
+    alert(`Practice mode for deck ${this.deckId}\nEndpoint: GET /word-progress/deck/${this.deckId}/practice`);
+    console.log('Practice endpoint:', `GET /word-progress/deck/${this.deckId}/practice`);
   }
 
   openChapter(chapterId: number | undefined) {

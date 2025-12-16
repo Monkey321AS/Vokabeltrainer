@@ -147,3 +147,24 @@ Authorization: Bearer {{auth_token}}
 GET http://localhost:8088/api/v1/word-progress/chapter/1/next-review
 Authorization: Bearer {{auth_token}}
 
+### 19. Get next word for practice (any word from deck)
+GET http://localhost:8088/api/v1/word-progress/deck/1/practice
+Authorization: Bearer {{auth_token}}
+
+> {%
+    client.global.set("practice_word_id", response.body.wordId);
+    client.global.set("practice_query_property", response.body.queryProperty);
+    client.log("Practice Word ID: " + response.body.wordId + ", Query: " + response.body.queryProperty);
+%}
+
+### 20. Submit practice answer (does not change interval)
+POST http://localhost:8088/api/v1/word-progress/submit-practice
+Authorization: Bearer {{auth_token}}
+Content-Type: application/json
+
+{
+  "wordId": {{practice_word_id}},
+  "queryProperty": "{{practice_query_property}}",
+  "answers": ["Dog", "Hound"]
+}
+

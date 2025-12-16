@@ -121,5 +121,44 @@ public class WordProgressController {
       Authentication authentication) {
     return ResponseEntity.ok(wordProgressService.getNextDueWordFromChapter(chapterId, authentication));
   }
+
+  @Operation(summary = "Get next word for practice from a deck (any word, regardless of review status)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Practice word successfully retrieved",
+          content = @Content(schema = @Schema(implementation = ReviewQuestionDto.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "No words available for practice in this deck",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @GetMapping("/deck/{deck-id}/practice")
+  public ResponseEntity<ReviewQuestionDto> getNextWordForPractice(
+      @PathVariable("deck-id") Long deckId,
+      Authentication authentication) {
+    return ResponseEntity.ok(wordProgressService.getNextWordForPractice(deckId, authentication));
+  }
+
+  @Operation(summary = "Submit practice answer (does not update intervals, only marks as reviewed)")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Practice answer validated successfully",
+          content = @Content(schema = @Schema(implementation = ReviewAnswerResponseDto.class))),
+      @ApiResponse(responseCode = "400", description = """
+          Invalid input data. Possible validation errors:
+          - 1001: wordId is required
+          - 1002: queryProperty is required
+          - 1003: answers list is required and must not be empty""",
+          content = @Content(
+              schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class))),
+      @ApiResponse(responseCode = "404", description = "Word or word progress not found",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @PostMapping("/submit-practice")
+  public ResponseEntity<ReviewAnswerResponseDto> submitPracticeAnswer(
+      @Valid @RequestBody ReviewAnswerRequestDto request,
+      Authentication authentication) {
+    return ResponseEntity.ok(wordProgressService.submitPracticeAnswer(request, authentication));
+  }
 }
 

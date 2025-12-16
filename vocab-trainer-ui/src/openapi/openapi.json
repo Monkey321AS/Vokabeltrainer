@@ -857,6 +857,128 @@
         }
       }
     },
+    "/word-progress/submit-review": {
+      "post": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Submit and validate review answer",
+        "operationId": "submitReviewAnswer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAnswerRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Answer validated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewAnswerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data. Possible validation errors:\n- 1001: wordId is required\n- 1002: queryProperty is required\n- 1003: answers list is required and must not be empty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Word or word progress not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word-progress/submit-practice": {
+      "post": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Submit practice answer (does not update intervals, only marks as reviewed)",
+        "operationId": "submitPracticeAnswer",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewAnswerRequestDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Practice answer validated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewAnswerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data. Possible validation errors:\n- 1001: wordId is required\n- 1002: queryProperty is required\n- 1003: answers list is required and must not be empty",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Word or word progress not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/deck": {
       "get": {
         "tags": [
@@ -1379,6 +1501,286 @@
           },
           "404": {
             "description": "Deck not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word-progress/next-review": {
+      "get": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Get the next word due for review",
+        "operationId": "getNextReviewWord",
+        "responses": {
+          "200": {
+            "description": "Review question successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQuestionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No words due for review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word-progress/due-count": {
+      "get": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Get count of words due for review",
+        "operationId": "getDueWordsCount",
+        "responses": {
+          "200": {
+            "description": "Count successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewCountDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word-progress/deck/{deck-id}/practice": {
+      "get": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Get next word for practice from a deck (any word, regardless of review status)",
+        "operationId": "getNextWordForPractice",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Practice word successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQuestionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No words available for practice in this deck",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word-progress/deck/{deck-id}/next-review": {
+      "get": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Get next due word from a specific deck",
+        "operationId": "getNextDueWordFromDeck",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Due word successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQuestionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No words due for review in this deck",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word-progress/deck/{deck-id}/new": {
+      "get": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Get next new word from a deck (not yet reviewed)",
+        "operationId": "getNextNewWordFromDeck",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New word successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQuestionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No new words in this deck",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word-progress/chapter/{chapter-id}/next-review": {
+      "get": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Get next due word from a specific chapter",
+        "operationId": "getNextDueWordFromChapter",
+        "parameters": [
+          {
+            "name": "chapter-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Due word successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQuestionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No words due for review in this chapter",
             "content": {
               "application/json": {
                 "schema": {
@@ -2248,6 +2650,68 @@
           "translations"
         ]
       },
+      "ReviewAnswerRequestDto": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "queryProperty": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "answers",
+          "queryProperty",
+          "wordId"
+        ]
+      },
+      "AnswerResult": {
+        "type": "object",
+        "properties": {
+          "userAnswer": {
+            "type": "string"
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "correctAnswer": {
+            "type": "string"
+          }
+        }
+      },
+      "ReviewAnswerResponseDto": {
+        "type": "object",
+        "properties": {
+          "allCorrect": {
+            "type": "boolean"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnswerResult"
+            }
+          },
+          "correctAnswers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "newIntervalDays": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "DeckRequestDto": {
         "type": "object",
         "properties": {
@@ -2395,6 +2859,34 @@
           },
           "last": {
             "type": "boolean"
+          }
+        }
+      },
+      "ReviewQuestionDto": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "queryProperty": {
+            "type": "string"
+          },
+          "queryValue": {
+            "type": "string"
+          },
+          "translationCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ReviewCountDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },

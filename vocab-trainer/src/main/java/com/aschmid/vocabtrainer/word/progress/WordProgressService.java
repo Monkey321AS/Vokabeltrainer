@@ -268,5 +268,78 @@ public class WordProgressService {
 
     wordProgressRepository.save(wordProgress);
   }
+
+  /**
+   * Returns any word from a deck for practice (regardless of review status)
+   */
+  @Transactional(readOnly = true)
+  public ReviewQuestionDto getNextWordForPractice(Long deckId, Authentication authentication) {
+    String userId = extractUserId(authentication);
+
+    List<WordProgress> allWords = wordProgressRepository.findAllWordsByDeck(userId, deckId);
+
+    if (allWords.isEmpty()) {
+      throw new EntityNotFoundException("No words available for practice in this deck");
+    }
+
+    // Prioritize words never reviewed (null lastReviewed), then by creation date
+    return buildReviewQuestion(allWords.get(0));
+  }
+
+  /**
+   * Submits review answer for practice mode - does NOT update intervals. Only sets nextReviewDue to tomorrow for
+   * tracking.
+   */
+  @Transactional
+  public ReviewAnswerResponseDto submitPracticeAnswer(
+      ReviewAnswerRequestDto request,
+      Authentication authentication) {
+    String userId = extractUserId(authentication);
+
+    // Get WordProgress
+    WordProgress wordProgress = wordProgressRepository
+        .findByWordIdAndUserId(request.getWordId(), userId)
+        .orElseThrow(() -> new EntityNotFoundException("Word progress not found"));
+
+    // Get Word
+    Word word = wordRepository.findById(request.getWordId())
+        .orElseThrow(() -> new EntityNotFoundException("Word not found"));
+
+    // Get correct answers based on queryProperty
+    List<String> correctAnswers = getCorrectAnswers(word, request.getQueryProperty());
+
+    // Validate user answers
+    List<ReviewAnswerResponseDto.AnswerResult> results =
+        validateAnswers(request.getAnswers(), correctAnswers);
+
+    // Check if all answers are correct
+    boolean allCorrect = results.stream().allMatch(ReviewAnswerResponseDto.AnswerResult::getCorrect);
+
+    // Update WordProgress for practice (no interval change)
+    updateWordProgressForPractice(wordProgress);
+
+    // Build response
+    return ReviewAnswerResponseDto.builder()
+        .allCorrect(allCorrect)
+        .results(results)
+        .correctAnswers(allCorrect ? null : correctAnswers)
+        .newIntervalDays(wordProgress.getIntervalDays())
+        .build();
+  }
+
+  /**
+   * Updates WordProgress for practice mode - sets nextReviewDue to next interval without changing the interval or
+   * resetting progress.
+   */
+  private void updateWordProgressForPractice(WordProgress wordProgress) {
+    LocalDate today = LocalDate.now();
+
+    // Only update lastReviewed and set nextReviewDue to tomorrow
+    // Keep interval and repetitions unchanged
+    wordProgress.setLastReviewed(today);
+    wordProgress.setNextReviewDue(today.plusDays(wordProgress.getIntervalDays()));
+
+    wordProgressRepository.save(wordProgress);
+  }
 }
 
