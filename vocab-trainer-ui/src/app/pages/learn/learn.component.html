@@ -1,0 +1,101 @@
+<div class="learn-container">
+  <!-- Back Button -->
+  <button (click)="goBack()" class="btn-back" title="Back to Deck">
+    <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M19 12H5M12 19l-7-7 7-7"/>
+    </svg>
+  </button>
+
+  <!-- Header -->
+  <div class="learn-header">
+    <h1>{{ getModeTitle() }}</h1>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading">
+    <div class="spinner"></div>
+    <p>Loading question...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error()" class="error-message">
+    <p>{{ error() }}</p>
+    <button (click)="loadNextWord()" class="btn-secondary">Try Again</button>
+  </div>
+
+  <!-- Question Card -->
+  <div *ngIf="!loading() && !error() && currentQuestion()" class="question-card">
+    <!-- Question Word -->
+    <div class="question-word">
+      <h2>{{ currentQuestion()?.queryValue }}</h2>
+    </div>
+
+    <!-- Answer Fields -->
+    <div class="answer-section">
+      <div
+        *ngFor="let answer of userAnswers; let i = index; trackBy: trackByIndex"
+        [class.correct]="submitted() && isAnswerCorrect(i)"
+        [class.incorrect]="submitted() && !isAnswerCorrect(i)"
+        class="answer-field-wrapper">
+
+        <label [attr.for]="'answer-' + i" class="answer-label">Translation {{ i + 1 }}</label>
+        <input
+          [(ngModel)]="userAnswers[i]"
+          [disabled]="submitted()"
+          [id]="'answer-' + i"
+          [placeholder]="'Enter translation ' + (i + 1)"
+          class="answer-input"
+          name="answer-{{i}}"
+          type="text"
+        />
+
+        <!-- Show correct answer if wrong -->
+        <div *ngIf="submitted() && !isAnswerCorrect(i)" class="correct-answer">
+          <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4M12 8h.01"/>
+          </svg>
+          <span>Correct: {{ getCorrectAnswer(i) }}</span>
+        </div>
+
+        <!-- Checkmark for correct answer -->
+        <div *ngIf="submitted() && isAnswerCorrect(i)" class="checkmark">
+          <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button (click)="submitAnswers()" *ngIf="!submitted()" [disabled]="checking()" class="btn-check">
+        <span *ngIf="!checking()">Prüfen</span>
+        <span *ngIf="checking()">Wird geprüft...</span>
+      </button>
+
+      <button (click)="nextWord()" *ngIf="submitted()" class="btn-next">
+        Weiter
+      </button>
+    </div>
+
+    <!-- Result Info -->
+    <div *ngIf="submitted() && result()" class="result-info">
+      <div *ngIf="result()?.allCorrect" class="result-success">
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        <span>Perfect! All answers correct!</span>
+      </div>
+      <div *ngIf="!result()?.allCorrect" class="result-partial">
+        <svg class="icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M12 16v-4M12 8h.01"/>
+        </svg>
+        <span>Some answers need review</span>
+      </div>
+    </div>
+  </div>
+</div>
+

@@ -279,29 +279,17 @@ export class DeckDetailComponent implements OnInit {
 
   startReview() {
     if (!this.deckId) return;
-
-    // TODO: Navigate to review page when implemented
-    // For now, show alert with the endpoint that would be called
-    alert(`Review mode for deck ${this.deckId}\nEndpoint: GET /word-progress/deck/${this.deckId}/next-review`);
-    console.log('Review endpoint:', `GET /word-progress/deck/${this.deckId}/next-review`);
+    this.router.navigate(['/deck', this.deckId, 'learn', 'review']);
   }
 
   startLearning() {
     if (!this.deckId) return;
-
-    // TODO: Navigate to learning page when implemented
-    // For now, show alert with the endpoint that would be called
-    alert(`Learn mode for deck ${this.deckId}\nEndpoint: GET /word-progress/deck/${this.deckId}/new`);
-    console.log('Learn endpoint:', `GET /word-progress/deck/${this.deckId}/new`);
+    this.router.navigate(['/deck', this.deckId, 'learn', 'new']);
   }
 
   startPractice() {
     if (!this.deckId) return;
-
-    // TODO: Navigate to practice page when implemented
-    // For now, show alert with the endpoint that would be called
-    alert(`Practice mode for deck ${this.deckId}\nEndpoint: GET /word-progress/deck/${this.deckId}/practice`);
-    console.log('Practice endpoint:', `GET /word-progress/deck/${this.deckId}/practice`);
+    this.router.navigate(['/deck', this.deckId, 'learn', 'practice']);
   }
 
   openChapter(chapterId: number | undefined) {

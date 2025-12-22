@@ -5,6 +5,7 @@ import {DeckDetailComponent} from './pages/deck-detail/deck-detail.component';
 import {ChapterViewComponent} from './pages/chapter-view/chapter-view.component';
 import {WordViewComponent} from './pages/word-view/word-view.component';
 import {UserProfileComponent} from './pages/user-profile/user-profile.component';
+import {LearnComponent} from './pages/learn/learn.component';
 import {authGuard} from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -26,6 +27,11 @@ export const routes: Routes = [
   {
     path: 'deck/new',
     component: CreateDeckComponent,
+    canActivate: [authGuard]
+  },
+  {
+    path: 'deck/:deckId/learn/:mode',
+    component: LearnComponent,
     canActivate: [authGuard]
   },
   {

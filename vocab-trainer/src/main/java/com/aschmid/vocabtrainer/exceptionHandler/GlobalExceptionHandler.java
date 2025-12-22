@@ -1,6 +1,5 @@
 package com.aschmid.vocabtrainer.exceptionHandler;
 
-import jakarta.mail.MessagingException;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -41,12 +40,6 @@ public class GlobalExceptionHandler {
             .businessErrorDescription(BusinessErrorCodes.BAD_CREDENTIALS.getDescription())
             .error(BusinessErrorCodes.BAD_CREDENTIALS.getDescription())
             .build());
-  }
-
-  @ExceptionHandler(MessagingException.class)
-  public ResponseEntity<ExceptionResponse> handleException(MessagingException exp) {
-    return ResponseEntity.status(INTERNAL_SERVER_ERROR)
-        .body(ExceptionResponse.builder().error(exp.getMessage()).build());
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)

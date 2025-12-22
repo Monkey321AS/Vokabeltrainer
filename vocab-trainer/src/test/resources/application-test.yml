@@ -22,11 +22,6 @@ spring:
         jwt:
           # Für Tests: Mock JWT ohne echtes Keycloak
           issuer-uri: "http://localhost:9090/realms/vocabtrainer"
-  mail:
-    host: localhost
-    port: 1025
-    username: ""
-    password: ""
 
 # Mock Keycloak configuration for tests
 keycloak:
