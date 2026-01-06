@@ -70,12 +70,12 @@
     <!-- Action Buttons -->
     <div class="action-buttons">
       <button (click)="submitAnswers()" *ngIf="!submitted()" [disabled]="checking()" class="btn-check">
-        <span *ngIf="!checking()">Prüfen</span>
-        <span *ngIf="checking()">Wird geprüft...</span>
+        <span *ngIf="!checking()">Check</span>
+        <span *ngIf="checking()">Checking...</span>
       </button>
 
       <button (click)="nextWord()" *ngIf="submitted()" class="btn-next">
-        Weiter
+        Next
       </button>
     </div>
 
