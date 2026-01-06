@@ -70,7 +70,12 @@
 - Konfiguration: `src/main/resources/application-dev.yml`
     - DB: `jdbc:postgresql://localhost:5432/vocabtrainer`, User/Passwort `username/password`
     - Keycloak: `issuer-uri http://localhost:9090/realms/vocabtrainer`
-    - **Wichtig**: Trage das kopierte Client Secret in `keycloak.client-secret` ein.
+    - **Wichtig**: `keycloak.client-secret` kommt aus der Umgebungsvariable `KEYCLOAK_CLIENT_SECRET` (nicht committen).
+        - Beispiel Start (PowerShell):
+          ```powershell
+          $env:KEYCLOAK_CLIENT_SECRET="<dein-secret>"
+          mvnw.cmd spring-boot:run
+          ```
 - Start:
   ```bash
   cd vocab-trainer
@@ -104,3 +109,4 @@
 - **Client not found**: Stelle sicher, Realm `vocabtrainer` und Client IDs exakt wie oben.
 - **Invalid redirect URI**: `http://localhost:4200/*` in Redirect/Post-logout URIs eintragen.
 - **DB-Verbindung**: Läuft der Postgres-Container? Stimmen User/Passwort zu `application-dev.yml`?
+
