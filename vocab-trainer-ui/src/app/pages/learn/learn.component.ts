@@ -5,7 +5,7 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {HttpClient} from '@angular/common/http';
 import {ApiConfiguration} from '../../services/api-configuration';
 import {ReviewAnswerRequestDto, ReviewAnswerResponseDto, ReviewQuestionDto} from '../../services/models';
-import {lastValueFrom} from 'rxjs';
+import {catchError, lastValueFrom, of} from 'rxjs';
 import {getNextDueWordFromDeck} from '../../services/fn/word-progress/get-next-due-word-from-deck';
 import {getNextNewWordFromDeck} from '../../services/fn/word-progress/get-next-new-word-from-deck';
 import {getNextWordForPractice} from '../../services/fn/word-progress/get-next-word-for-practice';
@@ -29,11 +29,17 @@ export class LearnComponent implements OnInit {
   userAnswers: string[] = [];
   loading = signal(true);
   error = signal<string | null>(null);
+  completed = signal(false);
 
   // After submitting
   submitted = signal(false);
   checking = signal(false);
   result = signal<ReviewAnswerResponseDto | null>(null);
+
+  // Track seen words in practice mode to avoid repetition
+  seenWordIds: number[] = [];
+  totalWordsCount = signal<number>(0);
+  currentWordIndex = signal<number>(0);
 
   constructor(
     private readonly http: HttpClient,
@@ -47,6 +53,8 @@ export class LearnComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.deckId = +params['deckId'];
       this.mode = params['mode'] as LearnMode;
+      // Reset seen words when starting a new session
+      this.seenWordIds = [];
       this.loadNextWord();
     });
   }
@@ -61,6 +69,7 @@ export class LearnComponent implements OnInit {
     this.checking.set(false);
     this.result.set(null);
     this.currentQuestion.set(null);
+    this.completed.set(false);
     this.userAnswers = [];
 
     try {
@@ -70,40 +79,77 @@ export class LearnComponent implements OnInit {
         case 'review':
           observable = getNextDueWordFromDeck(this.http, this.apiConfig.rootUrl, {
             'deck-id': this.deckId
-          });
+          }).pipe(
+            catchError(err => {
+              if (err.status === 404) {
+                // Return null response for 404 to handle gracefully
+                return of({body: null, status: 404} as any);
+              }
+              throw err;
+            })
+          );
           break;
         case 'new':
           observable = getNextNewWordFromDeck(this.http, this.apiConfig.rootUrl, {
             'deck-id': this.deckId
-          });
+          }).pipe(
+            catchError(err => {
+              if (err.status === 404) {
+                return of({body: null, status: 404} as any);
+              }
+              throw err;
+            })
+          );
           break;
         case 'practice':
           observable = getNextWordForPractice(this.http, this.apiConfig.rootUrl, {
-            'deck-id': this.deckId
-          });
+            'deck-id': this.deckId,
+            body: {
+              excludeWordIds: this.seenWordIds
+            }
+          }).pipe(
+            catchError(err => {
+              if (err.status === 404) {
+                return of({body: null, status: 404} as any);
+              }
+              throw err;
+            })
+          );
           break;
       }
 
       const response = await lastValueFrom(observable);
-      const question = response.body;
 
-      if (!question) {
-        this.error.set('No question returned by server');
+      // Check if this is a 404 response (no more words)
+      if (response.status === 404 || !response.body) {
+        // No more words available - show completion message
+        this.loading.set(false);
+        this.error.set(null);
+        this.completed.set(true);
+
+        // Redirect back to deck after showing completion message
+        setTimeout(() => {
+          this.router.navigate(['/deck', this.deckId]);
+        }, 2000);
+
         return;
       }
 
+      const question = response.body;
+
       this.currentQuestion.set(question);
+      // Add current word to seen list if in practice mode
+      if (this.mode === 'practice' && question.wordId) {
+        this.seenWordIds.push(question.wordId);
+        this.currentWordIndex.set(this.seenWordIds.length);
+      }
       // Initialize empty answers based on translation count
       const count = question.translationCount || 1;
       this.userAnswers = new Array(count).fill('');
     } catch (err: any) {
+      // Only log non-404 errors
       console.error('Error loading next word:', err);
-      if (err.status === 404) {
-        // No more words available, redirect back to deck
-        this.router.navigate(['/deck', this.deckId]);
-      } else {
-        this.error.set(err.error?.message || 'Failed to load next word');
-      }
+      this.error.set(err.error?.message || 'Failed to load next word');
     } finally {
       this.loading.set(false);
     }
@@ -178,6 +224,19 @@ export class LearnComponent implements OnInit {
         return 'Practice';
       default:
         return 'Learn';
+    }
+  }
+
+  getCompletionMessage(): string {
+    switch (this.mode) {
+      case 'review':
+        return 'Great job! No more words due for review.';
+      case 'new':
+        return 'Excellent! You\'ve learned all new words in this deck.';
+      case 'practice':
+        return `Amazing! You've practiced all ${this.currentWordIndex()} words.`;
+      default:
+        return 'Session complete!';
     }
   }
 

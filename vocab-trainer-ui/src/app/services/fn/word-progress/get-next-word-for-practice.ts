@@ -7,16 +7,19 @@ import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
+import { PracticeWordRequestDto } from '../../models/practice-word-request-dto';
 import { ReviewQuestionDto } from '../../models/review-question-dto';
 
 export interface GetNextWordForPractice$Params {
   'deck-id': number;
+      body?: PracticeWordRequestDto
 }
 
 export function getNextWordForPractice(http: HttpClient, rootUrl: string, params: GetNextWordForPractice$Params, context?: HttpContext): Observable<StrictHttpResponse<ReviewQuestionDto>> {
-  const rb = new RequestBuilder(rootUrl, getNextWordForPractice.PATH, 'get');
+  const rb = new RequestBuilder(rootUrl, getNextWordForPractice.PATH, 'post');
   if (params) {
     rb.path('deck-id', params['deck-id'], {});
+    rb.body(params.body, 'application/json');
   }
 
   return http.request(

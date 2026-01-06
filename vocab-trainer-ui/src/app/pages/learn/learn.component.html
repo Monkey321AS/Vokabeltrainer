@@ -9,12 +9,25 @@
   <!-- Header -->
   <div class="learn-header">
     <h1>{{ getModeTitle() }}</h1>
+    <p *ngIf="mode === 'practice' && currentWordIndex() > 0" class="progress-info">
+      Word {{ currentWordIndex() }}
+    </p>
   </div>
 
   <!-- Loading State -->
   <div *ngIf="loading()" class="loading">
     <div class="spinner"></div>
     <p>Loading question...</p>
+  </div>
+
+  <!-- Completion State -->
+  <div *ngIf="completed() && !loading()" class="completion-message">
+    <svg class="icon-large" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+    </svg>
+    <h2>{{ getCompletionMessage() }}</h2>
+    <p>Redirecting back to deck...</p>
   </div>
 
   <!-- Error State -->
@@ -24,7 +37,7 @@
   </div>
 
   <!-- Question Card -->
-  <div *ngIf="!loading() && !error() && currentQuestion()" class="question-card">
+  <div *ngIf="!loading() && !error() && !completed() && currentQuestion()" class="question-card">
     <!-- Question Word -->
     <div class="question-word">
       <h2>{{ currentQuestion()?.queryValue }}</h2>

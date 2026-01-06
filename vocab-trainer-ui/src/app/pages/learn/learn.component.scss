@@ -43,6 +43,13 @@
     font-weight: 600;
     color: white;
   }
+
+  .progress-info {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.8);
+    margin-top: 0.5rem;
+    font-weight: 500;
+  }
 }
 
 .loading {
@@ -77,6 +84,52 @@
   p {
     color: #dc3545;
     margin-bottom: 1rem;
+  }
+}
+
+.completion-message {
+  text-align: center;
+  padding: 3rem 2rem;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 700px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+  .icon-large {
+    width: 80px;
+    height: 80px;
+    stroke: #28a745;
+    fill: none;
+    stroke-width: 2;
+    margin-bottom: 1.5rem;
+    animation: checkmark 0.6s ease-in-out;
+  }
+
+  h2 {
+    color: #28a745;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  p {
+    color: #666;
+    font-size: 0.9rem;
+  }
+}
+
+@keyframes checkmark {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
   }
 }
 

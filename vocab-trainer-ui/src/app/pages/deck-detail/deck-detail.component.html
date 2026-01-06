@@ -703,36 +703,50 @@
           <div class="review-actions">
             <button
               (click)="startReview()"
-              [disabled]="dueWordsCount() === 0 || loadingReviewData()"
+              [class.disabled]="availableWordsCount()?.dueWordsCount === 0"
+              [disabled]="availableWordsCount()?.dueWordsCount === 0 || loadingReviewData()"
               class="btn-review"
               title="Review due words">
               <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                 <polyline points="22 4 12 14.01 9 11.01"/>
               </svg>
-              Review Words
+              <span class="button-text">
+                Review Words
+                <span *ngIf="availableWordsCount()?.dueWordsCount === 0" class="no-words-hint">(No words due)</span>
+              </span>
             </button>
 
             <button
               (click)="startLearning()"
+              [class.disabled]="availableWordsCount()?.newWordsCount === 0"
+              [disabled]="availableWordsCount()?.newWordsCount === 0"
               class="btn-learn"
               title="Learn new words">
               <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
               </svg>
-              Learn New Words
+              <span class="button-text">
+                Learn New Words
+                <span *ngIf="availableWordsCount()?.newWordsCount === 0" class="no-words-hint">(No new words)</span>
+              </span>
             </button>
 
             <button
               (click)="startPractice()"
+              [class.disabled]="availableWordsCount()?.totalWordsCount === 0"
+              [disabled]="availableWordsCount()?.totalWordsCount === 0"
               class="btn-practice"
               title="Practice all words">
               <svg class="icon-small" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M9 11l3 3L22 4"/>
                 <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
               </svg>
-              Practice All
+              <span class="button-text">
+                Practice All
+                <span *ngIf="availableWordsCount()?.totalWordsCount === 0" class="no-words-hint">(No words)</span>
+              </span>
             </button>
           </div>
         </div>

@@ -1,10 +1,7 @@
 package com.aschmid.vocabtrainer.word.progress;
 
 import com.aschmid.vocabtrainer.exceptionHandler.ExceptionResponse;
-import com.aschmid.vocabtrainer.word.progress.dto.ReviewAnswerRequestDto;
-import com.aschmid.vocabtrainer.word.progress.dto.ReviewAnswerResponseDto;
-import com.aschmid.vocabtrainer.word.progress.dto.ReviewCountDto;
-import com.aschmid.vocabtrainer.word.progress.dto.ReviewQuestionDto;
+import com.aschmid.vocabtrainer.word.progress.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,6 +13,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("word-progress")
@@ -35,6 +34,20 @@ public class WordProgressController {
   @GetMapping("/due-count")
   public ResponseEntity<ReviewCountDto> getDueWordsCount(Authentication authentication) {
     return ResponseEntity.ok(wordProgressService.getDueWordsCount(authentication));
+  }
+
+  @Operation(summary = "Get available word counts for different learning modes in a deck")
+  @ApiResponses(value = {
+      @ApiResponse(responseCode = "200", description = "Word counts successfully retrieved",
+          content = @Content(schema = @Schema(implementation = AvailableWordsCountDto.class))),
+      @ApiResponse(responseCode = "401", description = "Not authenticated",
+          content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
+  })
+  @GetMapping("/deck/{deck-id}/available-count")
+  public ResponseEntity<AvailableWordsCountDto> getAvailableWordsCount(
+      @PathVariable("deck-id") Long deckId,
+      Authentication authentication) {
+    return ResponseEntity.ok(wordProgressService.getAvailableWordsCount(deckId, authentication));
   }
 
   @Operation(summary = "Get the next word due for review")
@@ -131,11 +144,13 @@ public class WordProgressController {
       @ApiResponse(responseCode = "404", description = "No words available for practice in this deck",
           content = @Content(schema = @Schema(implementation = ExceptionResponse.class)))
   })
-  @GetMapping("/deck/{deck-id}/practice")
+  @PostMapping("/deck/{deck-id}/practice")
   public ResponseEntity<ReviewQuestionDto> getNextWordForPractice(
       @PathVariable("deck-id") Long deckId,
+      @RequestBody(required = false) PracticeWordRequestDto request,
       Authentication authentication) {
-    return ResponseEntity.ok(wordProgressService.getNextWordForPractice(deckId, authentication));
+    List<Long> excludeWordIds = request != null ? request.getExcludeWordIds() : null;
+    return ResponseEntity.ok(wordProgressService.getNextWordForPractice(deckId, excludeWordIds, authentication));
   }
 
   @Operation(summary = "Submit practice answer (does not update intervals, only marks as reviewed)")

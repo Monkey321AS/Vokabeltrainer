@@ -2,10 +2,7 @@ package com.aschmid.vocabtrainer.word.progress;
 
 import com.aschmid.vocabtrainer.word.Word;
 import com.aschmid.vocabtrainer.word.WordRepository;
-import com.aschmid.vocabtrainer.word.progress.dto.ReviewAnswerRequestDto;
-import com.aschmid.vocabtrainer.word.progress.dto.ReviewAnswerResponseDto;
-import com.aschmid.vocabtrainer.word.progress.dto.ReviewCountDto;
-import com.aschmid.vocabtrainer.word.progress.dto.ReviewQuestionDto;
+import com.aschmid.vocabtrainer.word.progress.dto.*;
 import com.aschmid.vocabtrainer.word.translation.WordTranslation;
 import com.aschmid.vocabtrainer.word.translation.WordTranslationRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -48,6 +45,25 @@ public class WordProgressService {
   private String extractUserId(Authentication authentication) {
     Jwt jwt = (Jwt) authentication.getPrincipal();
     return jwt.getSubject();
+  }
+
+  /**
+   * Returns the count of available words for different learning modes in a deck
+   */
+  @Transactional(readOnly = true)
+  public AvailableWordsCountDto getAvailableWordsCount(Long deckId, Authentication authentication) {
+    String userId = extractUserId(authentication);
+    LocalDate today = LocalDate.now();
+
+    long newWordsCount = wordProgressRepository.countNewWordsByDeck(userId, deckId);
+    long dueWordsCount = wordProgressRepository.countDueWordsByDeck(userId, deckId, today);
+    long totalWordsCount = wordProgressRepository.countAllWordsByDeck(userId, deckId);
+
+    return AvailableWordsCountDto.builder()
+        .newWordsCount(newWordsCount)
+        .dueWordsCount(dueWordsCount)
+        .totalWordsCount(totalWordsCount)
+        .build();
   }
 
   /**
@@ -270,10 +286,12 @@ public class WordProgressService {
   }
 
   /**
-   * Returns any word from a deck for practice (regardless of review status)
+   * Returns any word from a deck for practice (regardless of review status) Excludes words that have already been seen
+   * in this practice session
    */
   @Transactional(readOnly = true)
-  public ReviewQuestionDto getNextWordForPractice(Long deckId, Authentication authentication) {
+  public ReviewQuestionDto getNextWordForPractice(Long deckId, List<Long> excludeWordIds,
+      Authentication authentication) {
     String userId = extractUserId(authentication);
 
     List<WordProgress> allWords = wordProgressRepository.findAllWordsByDeck(userId, deckId);
@@ -282,8 +300,20 @@ public class WordProgressService {
       throw new EntityNotFoundException("No words available for practice in this deck");
     }
 
+    // Filter out excluded words
+    List<WordProgress> availableWords = allWords;
+    if (excludeWordIds != null && !excludeWordIds.isEmpty()) {
+      availableWords = allWords.stream()
+          .filter(wp -> !excludeWordIds.contains(wp.getWord().getId()))
+          .toList();
+    }
+
+    if (availableWords.isEmpty()) {
+      throw new EntityNotFoundException("No more words available for practice in this deck");
+    }
+
     // Prioritize words never reviewed (null lastReviewed), then by creation date
-    return buildReviewQuestion(allWords.get(0));
+    return buildReviewQuestion(availableWords.get(0));
   }
 
   /**

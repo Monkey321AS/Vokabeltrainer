@@ -3,7 +3,7 @@ import {CommonModule} from '@angular/common';
 import {ActivatedRoute, Router} from '@angular/router';
 import {HttpClient} from '@angular/common/http';
 import {ApiConfiguration} from '../../services/api-configuration';
-import {ChapterResponseDto, DeckResponseDto, WordResponseDto} from '../../services/models';
+import {AvailableWordsCountDto, ChapterResponseDto, DeckResponseDto, WordResponseDto} from '../../services/models';
 import {lastValueFrom} from 'rxjs';
 import {getById1} from '../../services/fn/deck/get-by-id-1';
 import {findChaptersByDeck} from '../../services/fn/chapter/find-chapters-by-deck';
@@ -24,6 +24,7 @@ import {deleteDeck} from '../../services/fn/deck/delete-deck';
 import {deleteWord} from '../../services/fn/word/delete-word';
 import {NavbarComponent} from '../../components/navbar/navbar.component';
 import {getDueWordsCount} from '../../services/fn/word-progress/get-due-words-count';
+import {getAvailableWordsCount} from '../../services/fn/word-progress/get-available-words-count';
 
 interface WordTranslationResponse {
   id?: number;
@@ -114,6 +115,7 @@ export class DeckDetailComponent implements OnInit {
   // Review Card
   dueWordsCount = signal<number>(0);
   loadingReviewData = signal(false);
+  availableWordsCount = signal<AvailableWordsCountDto | null>(null);
 
   partOfSpeechOptions = [
     {value: '', label: 'Select Part of Speech'},
@@ -245,8 +247,8 @@ export class DeckDetailComponent implements OnInit {
 
       this.unassignedWords.set(wordsWithTranslations);
 
-      // Don't automatically load review data to avoid 404 errors
-      // The buttons will work regardless of the count display
+      // Load review data to get available words count for buttons
+      await this.loadReviewData();
 
     } catch (err: any) {
       console.error('Error loading deck details:', err);
@@ -275,6 +277,18 @@ export class DeckDetailComponent implements OnInit {
           this.loadingReviewData.set(false);
         }
       });
+
+    // Load available words count for all modes
+    try {
+      const response = await lastValueFrom(
+        getAvailableWordsCount(this.http, this.apiConfig.rootUrl, {
+          'deck-id': this.deckId
+        })
+      );
+      this.availableWordsCount.set(response.body);
+    } catch (err) {
+      console.error('Error loading available words count:', err);
+    }
   }
 
   startReview() {

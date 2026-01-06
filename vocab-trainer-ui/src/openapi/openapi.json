@@ -979,6 +979,67 @@
         }
       }
     },
+    "/word-progress/deck/{deck-id}/practice": {
+      "post": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Get next word for practice from a deck (any word, regardless of review status)",
+        "operationId": "getNextWordForPractice",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeWordRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Practice word successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQuestionDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No words available for practice in this deck",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/deck": {
       "get": {
         "tags": [
@@ -1584,58 +1645,6 @@
         }
       }
     },
-    "/word-progress/deck/{deck-id}/practice": {
-      "get": {
-        "tags": [
-          "Word Progress"
-        ],
-        "summary": "Get next word for practice from a deck (any word, regardless of review status)",
-        "operationId": "getNextWordForPractice",
-        "parameters": [
-          {
-            "name": "deck-id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Practice word successfully retrieved",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReviewQuestionDto"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Not authenticated",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExceptionResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No words available for practice in this deck",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ExceptionResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/word-progress/deck/{deck-id}/next-review": {
       "get": {
         "tags": [
@@ -1729,6 +1738,48 @@
           },
           "404": {
             "description": "No new words in this deck",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExceptionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/word-progress/deck/{deck-id}/available-count": {
+      "get": {
+        "tags": [
+          "Word Progress"
+        ],
+        "summary": "Get available word counts for different learning modes in a deck",
+        "operationId": "getAvailableWordsCount",
+        "parameters": [
+          {
+            "name": "deck-id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Word counts successfully retrieved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailableWordsCountDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
             "content": {
               "application/json": {
                 "schema": {
@@ -2712,6 +2763,44 @@
           }
         }
       },
+      "PracticeWordRequestDto": {
+        "type": "object",
+        "description": "Request to get next practice word with excluded word IDs",
+        "properties": {
+          "excludeWordIds": {
+            "type": "array",
+            "description": "List of word IDs that have already been seen in this practice session",
+            "example": [
+              1,
+              2,
+              3
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "ReviewQuestionDto": {
+        "type": "object",
+        "properties": {
+          "wordId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "queryProperty": {
+            "type": "string"
+          },
+          "queryValue": {
+            "type": "string"
+          },
+          "translationCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "DeckRequestDto": {
         "type": "object",
         "properties": {
@@ -2862,31 +2951,36 @@
           }
         }
       },
-      "ReviewQuestionDto": {
-        "type": "object",
-        "properties": {
-          "wordId": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "queryProperty": {
-            "type": "string"
-          },
-          "queryValue": {
-            "type": "string"
-          },
-          "translationCount": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
       "ReviewCountDto": {
         "type": "object",
         "properties": {
           "count": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "AvailableWordsCountDto": {
+        "type": "object",
+        "description": "Available word counts for different learning modes",
+        "properties": {
+          "newWordsCount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of new words (never reviewed)",
+            "example": 5
+          },
+          "dueWordsCount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Number of words due for review",
+            "example": 10
+          },
+          "totalWordsCount": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Total number of words in deck",
+            "example": 50
           }
         }
       },

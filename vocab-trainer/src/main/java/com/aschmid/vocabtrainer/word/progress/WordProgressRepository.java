@@ -42,5 +42,17 @@ public interface WordProgressRepository extends JpaRepository<WordProgress, Long
       ".lastReviewed ASC NULLS FIRST, wp.word.createdDate ASC")
   List<WordProgress> findAllWordsByDeck(@Param("userId") String userId, @Param("deckId") Long deckId);
 
+  @Query("SELECT COUNT(wp) FROM WordProgress wp WHERE wp.userId = :userId AND wp.word.deck.id = :deckId AND wp" +
+      ".lastReviewed IS NULL")
+  long countNewWordsByDeck(@Param("userId") String userId, @Param("deckId") Long deckId);
+
+  @Query("SELECT COUNT(wp) FROM WordProgress wp WHERE wp.userId = :userId AND wp.word.deck.id = :deckId AND wp" +
+      ".nextReviewDue <= :date")
+  long countDueWordsByDeck(@Param("userId") String userId, @Param("deckId") Long deckId,
+      @Param("date") LocalDate date);
+
+  @Query("SELECT COUNT(wp) FROM WordProgress wp WHERE wp.userId = :userId AND wp.word.deck.id = :deckId")
+  long countAllWordsByDeck(@Param("userId") String userId, @Param("deckId") Long deckId);
+
   void deleteByWordId(Long wordId);
 }
