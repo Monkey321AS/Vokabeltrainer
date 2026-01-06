@@ -54,10 +54,14 @@ export class LearnComponent implements OnInit {
   async loadNextWord() {
     if (!this.deckId) return;
 
+    // Reset UI state before fetching a new question
     this.loading.set(true);
     this.error.set(null);
     this.submitted.set(false);
+    this.checking.set(false);
     this.result.set(null);
+    this.currentQuestion.set(null);
+    this.userAnswers = [];
 
     try {
       let observable;
@@ -83,9 +87,14 @@ export class LearnComponent implements OnInit {
       const response = await lastValueFrom(observable);
       const question = response.body;
 
+      if (!question) {
+        this.error.set('No question returned by server');
+        return;
+      }
+
       this.currentQuestion.set(question);
       // Initialize empty answers based on translation count
-      const count = question?.translationCount || 1;
+      const count = question.translationCount || 1;
       this.userAnswers = new Array(count).fill('');
     } catch (err: any) {
       console.error('Error loading next word:', err);
